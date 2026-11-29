@@ -1,0 +1,32 @@
+include_directories("${CMAKE_CURRENT_BINARY_DIR}/../")
+
+include(manage-symbol-visibility)
+
+add_definitions(-include common/module_api.h)
+add_definitions(-include views/view_api.h)
+
+set(MODULES darkroom lighttable)
+
+add_library(darkroom MODULE "darkroom.c")
+add_library(lighttable MODULE "lighttable.c")
+
+if(CUPS_FOUND)
+    add_library(print MODULE "print.c")
+    set(MODULES ${MODULES} print)
+endif(CUPS_FOUND)
+
+foreach(module ${MODULES})
+    target_link_libraries(${module} lib_darktable)
+endforeach(module)
+
+foreach(module ${MODULES})
+    if (WIN32)
+      _detach_debuginfo (${module} ${CMAKE_INSTALL_LIBDIR}/darktable/views)
+    else()
+        set_target_properties(${module}
+                              PROPERTIES
+                              INSTALL_RPATH ${CMAKE_INSTALL_LIBDIR_RPATH})
+    endif(WIN32)
+
+    install(TARGETS  ${module} DESTINATION ${CMAKE_INSTALL_LIBDIR}/darktable/views COMPONENT DTApplication)
+endforeach(module)

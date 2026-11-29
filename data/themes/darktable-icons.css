@@ -1,0 +1,197 @@
+/*
+    This file is part of darktable,
+    copyright (c) 2019 Pascal Obry
+
+    darktable is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    darktable is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with darktable.  If not, see <http://www.gnu.org/licenses/>.
+*/
+
+@import url("darktable.css");
+
+#iop-panel-icon-basecurve,
+#iop-panel-icon-borders,
+#iop-panel-icon-cacorrect,
+#iop-panel-icon-channelmixer,
+#iop-panel-icon-clipping,
+#iop-panel-icon-colisa,
+#iop-panel-icon-colorcontrast,
+#iop-panel-icon-colorcorrection,
+#iop-panel-icon-colorin,
+#iop-panel-icon-colorout,
+#iop-panel-icon-demosaic,
+#iop-panel-icon-dither,
+#iop-panel-icon-exposure,
+#iop-panel-icon-flip,
+#iop-panel-icon-gamma,
+#iop-panel-icon-grain,
+#iop-panel-icon-hazeremoval,
+#iop-panel-icon-hotpixels,
+#iop-panel-icon-lens,
+#iop-panel-icon-negadoctor,
+#iop-panel-icon-overexposed,
+#iop-panel-icon-profile_gamma,
+#iop-panel-icon-rawdenoise,
+#iop-panel-icon-rawimport,
+#iop-panel-icon-rawprepare,
+#iop-panel-icon-rotatepixels,
+#iop-panel-icon-scalepixels,
+#iop-panel-icon-splittoning,
+#iop-panel-icon-spots,
+#iop-panel-icon-temperature,
+#iop-panel-icon-tonecurve,
+#iop-panel-icon-vibrance,
+#iop-panel-icon-vignette
+{
+    background-image: url('../pixmaps/plugins/darkroom/default.svg');
+    background-size: contain;
+    background-repeat: no-repeat;
+    margin-top: 0.14em;
+    margin-left: 0.30em;
+    min-height: 1.1em;
+    min-width: 1.1em;
+}
+
+#iop-panel-icon-basecurve
+{
+    background-image: url('../pixmaps/plugins/darkroom/basecurve.svg');
+}
+
+#iop-panel-icon-borders
+{
+    background-image: url('../pixmaps/plugins/darkroom/borders.svg');
+}
+
+#iop-panel-icon-channelmixer
+{
+    background-image: url('../pixmaps/plugins/darkroom/channelmixer.svg');
+}
+
+#iop-panel-icon-clipping
+{
+    background-image: url('../pixmaps/plugins/darkroom/clipping.svg');
+}
+
+#iop-panel-icon-colorcorrection
+{
+    background-image: url('../pixmaps/plugins/darkroom/colorcorrection.svg');
+}
+
+#iop-panel-icon-colorin
+{
+    background-image: url('../pixmaps/plugins/darkroom/colorin.svg');
+}
+
+#iop-panel-icon-colorout
+{
+    background-image: url('../pixmaps/plugins/darkroom/colorout.svg');
+}
+
+#iop-panel-icon-colorzones
+{
+    background-image: url('../pixmaps/plugins/darkroom/colorzones.svg');
+}
+
+#iop-panel-icon-demosaic
+{
+    background-image: url('../pixmaps/plugins/darkroom/demosaic.svg');
+}
+
+#iop-panel-icon-dither
+{
+    background-image: url('../pixmaps/plugins/darkroom/dither.svg');
+}
+
+#iop-panel-icon-exposure
+{
+    background-image: url('../pixmaps/plugins/darkroom/exposure.svg');
+}
+
+#iop-panel-icon-flip
+{
+    background-image: url('../pixmaps/plugins/darkroom/flip.svg');
+}
+
+#iop-panel-icon-gamma
+{
+    background-image: url('../pixmaps/plugins/darkroom/profile_gamma.svg');
+}
+
+#iop-panel-icon-grain
+{
+    background-image: url('../pixmaps/plugins/darkroom/grain.svg');
+}
+
+#iop-panel-icon-hazeremoval
+{
+    background-image: url('../pixmaps/plugins/darkroom/hazeremoval.svg');
+}
+
+#iop-panel-icon-hotpixels
+{
+    background-image: url('../pixmaps/plugins/darkroom/hotpixels.svg');
+}
+
+#iop-panel-icon-lens
+{
+    background-image: url('../pixmaps/plugins/darkroom/lens.svg');
+}
+
+#iop-panel-icon-negadoctor
+{
+    background-image: url('../pixmaps/plugins/darkroom/invert.svg');
+}
+
+#iop-panel-icon-overexposed
+{
+    background-image: url('../pixmaps/plugins/darkroom/overexposed.svg');
+}
+
+#iop-panel-icon-rawdenoise
+{
+    background-image: url('../pixmaps/plugins/darkroom/rawdenoise.svg');
+}
+
+#iop-panel-icon-rawimport
+{
+    background-image: url('../pixmaps/plugins/darkroom/rawimport.svg');
+}
+
+#iop-panel-icon-rawprepare
+{
+    background-image: url('../pixmaps/plugins/darkroom/rawprepare.svg');
+}
+
+#iop-panel-icon-splittoning
+{
+    background-image: url('../pixmaps/plugins/darkroom/splittoning.svg');
+}
+
+#iop-panel-icon-spots
+{
+    background-image: url('../pixmaps/plugins/darkroom/spots.svg');
+}
+
+#iop-panel-icon-temperature
+{
+    background-image: url('../pixmaps/plugins/darkroom/temperature.svg');
+}
+
+#iop-panel-icon-tonecurve
+{
+    background-image: url('../pixmaps/plugins/darkroom/tonecurve.svg');
+}
+
+#iop-panel-icon-vignette
+{
+    background-image: url('../pixmaps/plugins/darkroom/vignette.svg');
+}
