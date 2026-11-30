@@ -154,6 +154,13 @@
     <shortdescription>look for updated xmp files on startup</shortdescription>
     <longdescription>check file modification times of all xmp files on startup to check if any got updated in the meantime</longdescription>
   </dtconfig>
+  <dtconfig prefs="misc" section="other">
+    <name>lighttable/tiff/max_value</name>
+    <type>int</type>
+    <default>0xffe0</default>
+    <shortdescription>returns max value in bpp=16 tiff files</shortdescription>
+    <longdescription>Sets the MAX_VAL constant in the imageio/format/tiff.c.</longdescription>
+  </dtconfig>
   <dtconfig prefs="misc" section="tags">
     <name>omit_tag_hierarchy</name>
     <type>bool</type>

@@ -199,8 +199,8 @@ int write_image(dt_imageio_module_data_t *d_tmp, const char *filename, const voi
     fprintf(stderr, "[imageio/tiff] bpp = 16 SAMPLEFORMAT = %d, IEEEFP = %d, UINT = %d, layers = %d \n",
                      TIFFTAG_SAMPLEFORMAT, SAMPLEFORMAT_IEEEFP, SAMPLEFORMAT_UINT, layers); /*******/
     
-    const uint16_t MAX_VAL = 0xffe0;/*************/
-//    uint8_t max_val_test = 0;
+    const uint16_t MAX_VAL = dt_conf_get_int("lighttable/tiff/max_value");/*************/
+    uint8_t max_val_test = 0;
     for(int y = 0; y < d->global.height; y++)
     {
       uint16_t *in = (uint16_t *)in_void + (size_t)4 * y * d->global.width;
@@ -213,7 +213,7 @@ int write_image(dt_imageio_module_data_t *d_tmp, const char *filename, const voi
           if(*(out + i) > MAX_VAL)
           {
             *(out + i) = MAX_VAL;
-//            max_val_test = 1;
+            max_val_test = 1;
           }
       }
 
@@ -223,8 +223,8 @@ int write_image(dt_imageio_module_data_t *d_tmp, const char *filename, const voi
         goto exit;
       }
     }
-//    fprintf(stderr, "[imageio/tiff] bpp = 16 max_val_test = %d, SAMPLE_FORMAT = %d \n",
-//                      max_val_test, (uint16_t)TIFFTAG_SAMPLEFORMAT);
+    fprintf(stderr, "[imageio/tiff] bpp = 16 max_val_test = %d, MAX_VAL = %d\n",
+                      max_val_test, MAX_VAL);
   }
   else //bpp == 8
   {
