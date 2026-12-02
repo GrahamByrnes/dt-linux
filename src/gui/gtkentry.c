@@ -15,6 +15,8 @@
     You should have received a copy of the GNU General Public License
     along with darktable.  If not, see <http://www.gnu.org/licenses/>.
 */
+
+#include "string.h"
 #include "gtkentry.h"
 #include "common/darktable.h"
 
@@ -171,6 +173,7 @@ void dt_gtkentry_setup_completion(GtkEntry *entry, const dt_gtkentry_completion_
 /**
  * The default set of image metadata of interest for use in image paths.
  */
+ 
 const dt_gtkentry_completion_spec *dt_gtkentry_get_default_path_compl_list()
 {
   static dt_gtkentry_completion_spec default_path_compl_list[]
@@ -187,12 +190,14 @@ const dt_gtkentry_completion_spec *dt_gtkentry_get_default_path_compl_list()
           { "YEAR", N_("$(YEAR) - year") },
           { "MONTH", N_("$(MONTH) - month") },
           { "DAY", N_("$(DAY) - day") },
+          { "DATE", N_("$(DATE) - year_month_day") },
           { "HOUR", N_("$(HOUR) - hour") },
           { "MINUTE", N_("$(MINUTE) - minute") },
           { "SECOND", N_("$(SECOND) - second") },
           { "EXIF_YEAR", N_("$(EXIF_YEAR) - EXIF year") },
           { "EXIF_MONTH", N_("$(EXIF_MONTH) - EXIF month") },
           { "EXIF_DAY", N_("$(EXIF_DAY) - EXIF day") },
+          { "EXIF_DATE", N_("$(EXIF_DATE) - EXIF year_month_day") },
           { "EXIF_HOUR", N_("$(EXIF_HOUR) - EXIF hour") },
           { "EXIF_MINUTE", N_("$(EXIF_MINUTE) - EXIF minute") },
           { "EXIF_SECOND", N_("$(EXIF_SECOND) - EXIF second") },

@@ -177,6 +177,10 @@ static char *get_base_value(dt_variables_params_t *params, char **variable)
     result = g_strdup_printf("%.2d", params->data->time.tm_mon + 1);
   else if(has_prefix(variable, "DAY"))
     result = g_strdup_printf("%.2d", params->data->time.tm_mday);
+  else if(has_prefix(variable, "DATE"))
+    result = g_strdup_printf("%04d_%02d_%02d", params->data->time.tm_year + 1900, 
+      params->data->time.tm_mon + 1, params->data->time.tm_mday);
+
   else if(has_prefix(variable, "HOUR"))
     result = g_strdup_printf("%.2d", params->data->time.tm_hour);
   else if(has_prefix(variable, "MINUTE"))
@@ -190,12 +194,20 @@ static char *get_base_value(dt_variables_params_t *params, char **variable)
     result = g_strdup_printf("%.2d", exif_tm.tm_mon + 1);
   else if(has_prefix(variable, "EXIF_DAY"))
     result = g_strdup_printf("%.2d", exif_tm.tm_mday);
+  else if(has_prefix(variable, "EXIF_DATE"))
+    result = g_strdup_printf("%04d_%02d_%02d", exif_tm.tm_year + 1900, 
+      exif_tm.tm_mon + 1, exif_tm.tm_mday);
+      
   else if(has_prefix(variable, "EXIF_HOUR"))
     result = g_strdup_printf("%.2d", exif_tm.tm_hour);
   else if(has_prefix(variable, "EXIF_MINUTE"))
     result = g_strdup_printf("%.2d", exif_tm.tm_min);
   else if(has_prefix(variable, "EXIF_SECOND"))
     result = g_strdup_printf("%.2d", exif_tm.tm_sec);
+
+
+
+
   else if(has_prefix(variable, "EXIF_ISO"))
     result = g_strdup_printf("%d", params->data->exif_iso);
   else if(has_prefix(variable, "NL") && g_strcmp0(params->jobcode, "infos") == 0)
