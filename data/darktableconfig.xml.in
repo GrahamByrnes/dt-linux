@@ -154,7 +154,7 @@
     <shortdescription>look for updated xmp files on startup</shortdescription>
     <longdescription>check file modification times of all xmp files on startup to check if any got updated in the meantime</longdescription>
   </dtconfig>
-  <dtconfig prefs="misc" section="other">
+  <dtconfig>
     <name>lighttable/tiff/max_value</name>
     <type>int</type>
     <default>0xffe0</default>

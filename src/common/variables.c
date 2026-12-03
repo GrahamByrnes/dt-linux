@@ -185,6 +185,9 @@ static char *get_base_value(dt_variables_params_t *params, char **variable)
     result = g_strdup_printf("%.2d", params->data->time.tm_hour);
   else if(has_prefix(variable, "MINUTE"))
     result = g_strdup_printf("%.2d", params->data->time.tm_min);
+  else if(has_prefix(variable, "TIME_MIN"))
+    result = g_strdup_printf("%02d:%02d", params->data->time.tm_hour, 
+      params->data->time.tm_min);
   else if(has_prefix(variable, "SECOND"))
     result = g_strdup_printf("%.2d", params->data->time.tm_sec);
 
@@ -202,11 +205,11 @@ static char *get_base_value(dt_variables_params_t *params, char **variable)
     result = g_strdup_printf("%.2d", exif_tm.tm_hour);
   else if(has_prefix(variable, "EXIF_MINUTE"))
     result = g_strdup_printf("%.2d", exif_tm.tm_min);
+  else if(has_prefix(variable, "EXIF_TIME_MIN"))
+    result = g_strdup_printf("%02d:%02d", exif_tm.tm_hour, 
+      exif_tm.tm_min);
   else if(has_prefix(variable, "EXIF_SECOND"))
     result = g_strdup_printf("%.2d", exif_tm.tm_sec);
-
-
-
 
   else if(has_prefix(variable, "EXIF_ISO"))
     result = g_strdup_printf("%d", params->data->exif_iso);
