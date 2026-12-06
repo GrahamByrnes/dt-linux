@@ -161,7 +161,7 @@ static inline void apply_curve(
   dt_omp_firstprivate(in, out, npix, table, unbounded_coeffs, preserve_colors, bch) \
   schedule(static)
 #endif
-  for(size_t k = 0; k < (size_t)4 * npix; k += 4)
+  for(size_t k = 0; k < 4 * npix; k += 4)
   {
     const float *inp = in + (size_t)k;
     float *outp = out + (size_t)k;
@@ -226,7 +226,7 @@ void commit_params(struct dt_iop_module_t *self, dt_iop_params_t *p1, dt_dev_pix
   dt_draw_curve_calc_values(d->curve, 0.0f, 1.0f, 0x10000, NULL, d->table);
 
   // now the extrapolation stuff:
-  const float xm = p->basecurve[0][p->basecurve_nodes[0] - 1].x;
+  const float xm = p->basecurve[c][p->basecurve_nodes[0] - 1].x;
   const float x[4] = { 0.7f * xm, 0.8f * xm, 0.9f * xm, 1.0f * xm };
   const float y[4] = { d->table[CLAMP((int)(x[0] * 0x10000ul), 0, 0xffff)],
                        d->table[CLAMP((int)(x[1] * 0x10000ul), 0, 0xffff)],
@@ -324,12 +324,14 @@ static gboolean dt_iop_basecurve_draw(GtkWidget *widget, cairo_t *crf, gpointer 
 
   int nodes = p->basecurve_nodes[0];
   dt_iop_basecurve_node_t *basecurve = p->basecurve[0];
+  
   if(c->minmax_curve_type != p->basecurve_type[0] || c->minmax_curve_nodes != p->basecurve_nodes[0])
   {
     dt_draw_curve_destroy(c->minmax_curve);
     c->minmax_curve = dt_draw_curve_new(0.0, 1.0, p->basecurve_type[0]);
     c->minmax_curve_nodes = p->basecurve_nodes[0];
     c->minmax_curve_type = p->basecurve_type[0];
+    
     for(int k = 0; k < p->basecurve_nodes[0]; k++)
       (void)dt_draw_curve_add_point(c->minmax_curve, p->basecurve[0][k].x, p->basecurve[0][k].y);
   }
@@ -338,11 +340,12 @@ static gboolean dt_iop_basecurve_draw(GtkWidget *widget, cairo_t *crf, gpointer 
     for(int k = 0; k < p->basecurve_nodes[0]; k++)
       dt_draw_curve_set_point(c->minmax_curve, k, p->basecurve[0][k].x, p->basecurve[0][k].y);
   }
+  
   dt_draw_curve_t *minmax_curve = c->minmax_curve;
   dt_draw_curve_calc_values(minmax_curve, 0.0, 1.0, DT_IOP_TONECURVE_RES, c->draw_xs, c->draw_ys);
-
   float unbounded_coeffs[3];
   const float xm = basecurve[nodes - 1].x;
+  
   {
     const float x[4] = { 0.7f * xm, 0.8f * xm, 0.9f * xm, 1.0f * xm };
     const float y[4] = { c->draw_ys[CLAMP((int)(x[0] * DT_IOP_TONECURVE_RES), 0, DT_IOP_TONECURVE_RES - 1)],
@@ -359,8 +362,8 @@ static gboolean dt_iop_basecurve_draw(GtkWidget *widget, cairo_t *crf, gpointer 
   cairo_surface_t *cst = dt_cairo_image_surface_create(CAIRO_FORMAT_ARGB32, width, height);
   cairo_t *cr = cairo_create(cst);
   // clear bg
-  cairo_set_source_rgb(cr, .2, .2, .2);
-  cairo_paint(cr);
+/*  cairo_set_source_rgb(cr, .2, .2, .2);
+  cairo_paint(cr);*/
 
   cairo_translate(cr, inset, inset);
   width -= 2 * inset;
@@ -383,7 +386,7 @@ static gboolean dt_iop_basecurve_draw(GtkWidget *widget, cairo_t *crf, gpointer 
   cairo_stroke(cr);
 //#endif
 
-  cairo_set_source_rgb(cr, .3, .3, .3);
+  cairo_set_source_rgb(cr, 0.4, 0.4, 0.4);
   cairo_rectangle(cr, 0, 0, width, height);
   cairo_fill(cr);
 
@@ -832,8 +835,10 @@ void gui_init(struct dt_iop_module_t *self)
   c->minmax_curve = dt_draw_curve_new(0.0, 1.0, p->basecurve_type[0]);
   c->minmax_curve_type = p->basecurve_type[0];
   c->minmax_curve_nodes = p->basecurve_nodes[0];
+  
   for(int k = 0; k < p->basecurve_nodes[0]; k++)
     (void)dt_draw_curve_add_point(c->minmax_curve, p->basecurve[0][k].x, p->basecurve[0][k].y);
+
   c->mouse_x = c->mouse_y = -1.0;
   c->selected = -1;
   c->loglogscale = 0;
@@ -842,7 +847,7 @@ void gui_init(struct dt_iop_module_t *self)
   self->widget = gtk_box_new(GTK_ORIENTATION_VERTICAL, DT_BAUHAUS_SPACE);
 
   c->area = GTK_DRAWING_AREA(dtgtk_drawing_area_new_with_aspect_ratio(1.0));
-  gtk_widget_set_tooltip_text(GTK_WIDGET(c->area), _("abscissa: input, ordinate: output. works on RGB channels"));
+  gtk_widget_set_tooltip_text(GTK_WIDGET(c->area), _("works on RGB channels"));
 
   gtk_box_pack_start(GTK_BOX(self->widget), GTK_WIDGET(c->area), TRUE, TRUE, 0);
   
@@ -855,6 +860,7 @@ void gui_init(struct dt_iop_module_t *self)
                                                  | GDK_BUTTON_PRESS_MASK | GDK_BUTTON_RELEASE_MASK
                                                  | GDK_LEAVE_NOTIFY_MASK | GDK_SCROLL_MASK
                                                  | darktable.gui->scroll_mask);
+                                                 
   gtk_widget_set_can_focus(GTK_WIDGET(c->area), TRUE);
   g_signal_connect(G_OBJECT(c->area), "draw", G_CALLBACK(dt_iop_basecurve_draw), self);
   g_signal_connect(G_OBJECT(c->area), "button-press-event", G_CALLBACK(dt_iop_basecurve_button_press), self);

@@ -203,7 +203,7 @@ gboolean dt_control_configure(GtkWidget *da, GdkEventConfigure *event, gpointer 
 static GdkRGBA lookup_color(GtkStyleContext *context, const char *name)
 {
   GdkRGBA color, fallback = {1.0, 0.0, 0.0, 1.0};
-  if(!gtk_style_context_lookup_color (context, name, &color))
+  if(!gtk_style_context_lookup_color (context, name, &color))/***********************/
     color = fallback;
   return color;
 }

@@ -140,6 +140,13 @@ const char *name()
   return _("tone curve");
 }
 
+const char *description()
+                  
+{
+  return _("apply a view transform, works on a choice of L and a, b,\n"
+           "for mono images, a & b chnnels fixed to zero");
+}
+
 int flags()
 {
   return IOP_FLAGS_SUPPORTS_BLENDING | IOP_FLAGS_ALLOW_TILING;
@@ -150,8 +157,13 @@ int default_colorspace(dt_iop_module_t *self, dt_dev_pixelpipe_t *pipe, dt_dev_p
   return iop_cs_Lab;
 }
 
-void run_auto_process(const void *const ivoid, void *const ovoid, const int ch,
-                      const int npix, const float *unbounded_coeffs, const float *table_L)
+void run_auto_process(
+    const void *const ivoid,
+    void *const ovoid,
+    const int ch,
+    const int npix, 
+    const float *unbounded_coeffs, 
+    const float *table_L)
 {
   const int bch = ch < 4 ? ch : ch - 1;
   const float xm_L = 1.0f / unbounded_coeffs[0];
@@ -905,7 +917,7 @@ static gboolean dt_iop_tonecurve_draw(GtkWidget *widget, cairo_t *crf, gpointer 
 
   dt_draw_curve_t *minmax_curve = c->minmax_curve[chan];
   dt_draw_curve_calc_values(minmax_curve, 0.0, 1.0, DT_IOP_TONECURVE_RES, c->draw_xs, c->draw_ys);
-  float unbounded_coeffs[3] = { 0 };
+  float unbounded_coeffs[3] ={0};
   const float xm = tonecurve[nodes - 1].x;
 
   if(chan == ch_L)
@@ -935,7 +947,7 @@ static gboolean dt_iop_tonecurve_draw(GtkWidget *widget, cairo_t *crf, gpointer 
   cairo_rectangle(cr, 0, 0, width, height);
   cairo_stroke_preserve(cr);
 
-  cairo_set_source_rgb(cr, .3, .3, .3);
+  cairo_set_source_rgb(cr, .4, .4, .4); //.3
   cairo_rectangle(cr, 0, 0, width, height);
   cairo_fill(cr);
   // draw grid

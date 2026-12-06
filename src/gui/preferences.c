@@ -1014,6 +1014,7 @@ static void tree_insert_rec(GtkTreeStore *model, GtkTreeIter *parent, const gcha
 
     /* search the tree if we already have a sibling with node name */
     int siblings = gtk_tree_model_iter_n_children(GTK_TREE_MODEL(model), parent);
+    
     for(int i = 0; i < siblings; i++)
     {
       gtk_tree_model_iter_nth_child(GTK_TREE_MODEL(model), &iter, parent, i);
@@ -1061,6 +1062,7 @@ static void path_to_accel(GtkTreeModel *model, GtkTreePath *path, gchar *str, si
   // For each index in the path, append a '/' and that section of the path
   depth = gtk_tree_path_get_depth(path);
   indices = gtk_tree_path_get_indices(path);
+  
   for(i = 0; i < depth; i++)
   {
     g_strlcat(str, "/", str_len);
@@ -1108,6 +1110,7 @@ gboolean accel_search_children(dt_gui_accel_search_t *search_data, GtkTreeIter *
   if(strstr(row_data, search_term))
   {
     search_data->curr_found_count++;
+    
     if(search_data->curr_found_count > search_data->last_found_count)
     {
       gtk_tree_view_expand_to_path(tv, childpath);
@@ -1121,9 +1124,11 @@ gboolean accel_search_children(dt_gui_accel_search_t *search_data, GtkTreeIter *
   {
     //match not found then call again for each child, each time exiting if matched
     const int siblings = gtk_tree_model_iter_n_children(GTK_TREE_MODEL(tvmodel), parent);
+    
     for(int i = 0; i < siblings; i++)
     {
       gtk_tree_model_iter_nth_child(GTK_TREE_MODEL(tvmodel), &iter, parent, i);
+      
       if(accel_search_children(search_data, &iter))
         return TRUE;
     }
@@ -1138,24 +1143,29 @@ static gboolean accel_search(gpointer widget, gpointer data)
   GtkTreeView *tv = GTK_TREE_VIEW(search_data->tree);
   GtkTreeModel *tvmodel = gtk_tree_view_get_model(tv);
   const gchar *search_term = gtk_entry_get_text(GTK_ENTRY(search_data->search_box));
+  
   if(!search_data->last_search_term || strcmp(search_data->last_search_term, search_term) != 0)
   {
     g_free(search_data->last_search_term);
     search_data->last_search_term = g_strdup(search_term);
     search_data->last_found_count = 0;
   }
+  
   search_data->curr_found_count = 0;
   GtkTreeIter childiter;
 
   gtk_tree_view_collapse_all(GTK_TREE_VIEW(tv));
 
   const int siblings = gtk_tree_model_iter_n_children(GTK_TREE_MODEL(tvmodel), NULL);
+  
   for(int i = 0; i < siblings; i++)
   {
     gtk_tree_model_iter_nth_child(GTK_TREE_MODEL(tvmodel), &childiter, NULL, i);
+    
     if(accel_search_children(search_data, &childiter))
       return TRUE;
   }
+  
   search_data->last_found_count = 0;
   return FALSE;
 }
@@ -1285,8 +1295,8 @@ static void tree_row_activated_accels(GtkTreeView *tree, GtkTreePath *path, GtkT
     path_to_accel(model, path, accel_path, sizeof(accel_path));
 
     // Setting the notification text
-    gtk_tree_store_set(GTK_TREE_STORE(model), &iter, A_BINDING_COLUMN, _("press key combination to remap..."),
-                       -1);
+    gtk_tree_store_set(GTK_TREE_STORE(model), &iter, A_BINDING_COLUMN,
+                       _("press key combination to remap..."), -1);
 
     // Activating remapping
     darktable.control->accel_remap_str = accel_path;
@@ -1350,10 +1360,12 @@ static gboolean tree_key_press(GtkWidget *widget, GdkEventKey *event, gpointer d
     // let's search for conflicts
     dt_accel_t *accel_conflict = NULL;
     GSList *l = darktable.control->accelerator_list;
+    
     while (l)
     {
       dt_accel_t *a = (dt_accel_t *)l->data;
       GtkAccelKey key;
+      
       if (a != accel_current && gtk_accel_map_lookup_entry(a->path, &key))
       {
         if (key.accel_key == gdk_keyval_to_lower(event->keyval) &&
@@ -1365,6 +1377,7 @@ static gboolean tree_key_press(GtkWidget *widget, GdkEventKey *event, gpointer d
           break;
         }
       }
+      
       l = g_slist_next(l);
     }
 
@@ -1387,8 +1400,9 @@ static gboolean tree_key_press(GtkWidget *widget, GdkEventKey *event, gpointer d
         g_strlcpy(txt, accel_conflict->translated_path, sizeof(txt));
 
       GtkWidget *dialog = gtk_message_dialog_new(
-        GTK_WINDOW(_preferences_dialog), GTK_DIALOG_DESTROY_WITH_PARENT | GTK_DIALOG_MODAL, GTK_MESSAGE_QUESTION, GTK_BUTTONS_YES_NO,
-          _("%s accel is already mapped to\n%s.\ndo you want to replace it ?"), accel_txt, txt);
+                          GTK_WINDOW(_preferences_dialog), GTK_DIALOG_DESTROY_WITH_PARENT | GTK_DIALOG_MODAL,
+                          GTK_MESSAGE_QUESTION, GTK_BUTTONS_YES_NO,
+                          _("%s accel is already mapped to\n%s.\ndo you want to replace it ?"), accel_txt, txt);
       g_free(accel_txt);
 #ifdef GDK_WINDOWING_QUARTZ
       dt_osx_disallow_fullscreen(dialog);
@@ -1406,6 +1420,7 @@ static gboolean tree_key_press(GtkWidget *widget, GdkEventKey *event, gpointer d
           // Then remove conflicts
           g_slist_foreach(darktable.control->accelerator_list, delete_matching_accels, (gpointer)(accel_current));
       }
+      
     }
     // Then update the text in the A_BINDING_COLUMN of each row
     update_accels_model(NULL, model);
@@ -1459,7 +1474,6 @@ static gboolean tree_key_press_presets(GtkWidget *widget, GdkEventKey *event, gp
   if(event->keyval == GDK_KEY_Delete || event->keyval == GDK_KEY_BackSpace)
   {
     // If a leaf node is selected, delete that preset
-
     // If nothing is selected, or branch node selected, just return
     if(!gtk_tree_selection_get_selected(selection, &model, &iter)
        || gtk_tree_model_iter_has_child(model, &iter))
@@ -1471,6 +1485,7 @@ static gboolean tree_key_press_presets(GtkWidget *widget, GdkEventKey *event, gp
     GdkPixbuf *editable;
     gtk_tree_model_get(model, &iter, P_ROWID_COLUMN, &rowid, P_NAME_COLUMN, &name,
                        P_EDITABLE_COLUMN, &editable, -1);
+    
     if(editable == NULL)
     {
       sqlite3_stmt *stmt;
@@ -1480,6 +1495,7 @@ static gboolean tree_key_press_presets(GtkWidget *widget, GdkEventKey *event, gp
                               "SELECT name, operation FROM data.presets WHERE rowid = ?1",
                               -1, &stmt, NULL);
       DT_DEBUG_SQLITE3_BIND_INT(stmt, 1, rowid);
+      
       if(sqlite3_step(stmt) == SQLITE_ROW)
       {
         operation = g_strdup( (const char*)sqlite3_column_text(stmt,1));
@@ -1527,6 +1543,7 @@ static gboolean tree_key_press_presets(GtkWidget *widget, GdkEventKey *event, gp
         tree_insert_presets(tree_store);
       }
       gtk_widget_destroy(dialog);
+      
       if(operation)
         g_free(operation);
     }
@@ -1552,20 +1569,24 @@ static void import_export(GtkButton *button, gpointer data)
   if(data)
   {
     // Non-zero value indicates export
-    chooser = gtk_file_chooser_dialog_new(_("select file to export"), GTK_WINDOW(win), GTK_FILE_CHOOSER_ACTION_SAVE,
-                                          _("_cancel"), GTK_RESPONSE_CANCEL, _("_save"), GTK_RESPONSE_ACCEPT,
+    chooser = gtk_file_chooser_dialog_new(_("select file to export"), GTK_WINDOW(win),
+                                          GTK_FILE_CHOOSER_ACTION_SAVE, _("_cancel"),
+                                          GTK_RESPONSE_CANCEL, _("_save"), GTK_RESPONSE_ACCEPT,
                                           NULL);
 #ifdef GDK_WINDOWING_QUARTZ
     dt_osx_disallow_fullscreen(chooser);
 #endif
     gtk_file_chooser_set_do_overwrite_confirmation(GTK_FILE_CHOOSER(chooser), TRUE);
     gchar *exported_path = dt_conf_get_string("ui_last/exported_path");
+    
     if(exported_path != NULL)
     {
       gtk_file_chooser_set_current_folder(GTK_FILE_CHOOSER(chooser), exported_path);
       g_free(exported_path);
     }
+    
     gtk_file_chooser_set_current_name(GTK_FILE_CHOOSER(chooser), "keyboardrc");
+    
     if(gtk_dialog_run(GTK_DIALOG(chooser)) == GTK_RESPONSE_ACCEPT)
     {
       gtk_accel_map_save(gtk_file_chooser_get_filename(GTK_FILE_CHOOSER(chooser)));
@@ -1573,24 +1594,28 @@ static void import_export(GtkButton *button, gpointer data)
       dt_conf_set_string("ui_last/export_path", folder);
       g_free(folder);
     }
+    
     gtk_widget_destroy(chooser);
   }
   else
   {
     // Zero value indicates import
-    chooser = gtk_file_chooser_dialog_new(_("select file to import"), GTK_WINDOW(win), GTK_FILE_CHOOSER_ACTION_OPEN,
-                                          _("_cancel"), GTK_RESPONSE_CANCEL, _("_open"), GTK_RESPONSE_ACCEPT,
+    chooser = gtk_file_chooser_dialog_new(_("select file to import"), GTK_WINDOW(win), 
+                                          GTK_FILE_CHOOSER_ACTION_OPEN, _("_cancel"),
+                                          GTK_RESPONSE_CANCEL, _("_open"), GTK_RESPONSE_ACCEPT,
                                           NULL);
 #ifdef GDK_WINDOWING_QUARTZ
     dt_osx_disallow_fullscreen(chooser);
 #endif
 
     gchar *import_path = dt_conf_get_string("ui_last/import_path");
+    
     if(import_path != NULL)
     {
       gtk_file_chooser_set_current_folder(GTK_FILE_CHOOSER(chooser), import_path);
       g_free(import_path);
     }
+    
     if(gtk_dialog_run(GTK_DIALOG(chooser)) == GTK_RESPONSE_ACCEPT)
     {
       if(g_file_test(gtk_file_chooser_get_filename(GTK_FILE_CHOOSER(chooser)), G_FILE_TEST_EXISTS))
@@ -1608,6 +1633,7 @@ static void import_export(GtkButton *button, gpointer data)
         g_free(folder);
       }
     }
+    
     gtk_widget_destroy(chooser);
   }
 }
@@ -1625,6 +1651,7 @@ static void restore_defaults(GtkButton *button, gpointer data)
 #ifdef GDK_WINDOWING_QUARTZ
   dt_osx_disallow_fullscreen(message);
 #endif
+
   if(gtk_dialog_run(GTK_DIALOG(message)) == GTK_RESPONSE_OK)
   {
     // First load the default keybindings for immediate effect
@@ -1674,6 +1701,7 @@ static void import_preset(GtkButton *button, gpointer data)
     gtk_file_chooser_set_current_folder(GTK_FILE_CHOOSER(chooser), import_path);
     g_free(import_path);
   }
+  
   if(gtk_dialog_run(GTK_DIALOG(chooser)) == GTK_RESPONSE_ACCEPT)
   {
     if(g_file_test(gtk_file_chooser_get_filename(GTK_FILE_CHOOSER(chooser)), G_FILE_TEST_EXISTS))
@@ -1694,6 +1722,7 @@ static void import_preset(GtkButton *button, gpointer data)
       g_free(folder);
     }
   }
+  
   gtk_widget_destroy(chooser);
 }
 
@@ -1704,9 +1733,11 @@ static gint compare_rows_accels(GtkTreeModel *model, GtkTreeIter *a, GtkTreeIter
   gchar *b_text;
 
   // First prioritize branch nodes over leaves
-  if(gtk_tree_model_iter_has_child(model, a) && !gtk_tree_model_iter_has_child(model, b)) return -1;
+  if(gtk_tree_model_iter_has_child(model, a) && !gtk_tree_model_iter_has_child(model, b))
+    return -1;
 
-  if(gtk_tree_model_iter_has_child(model, b) && !gtk_tree_model_iter_has_child(model, a)) return 1;
+  if(gtk_tree_model_iter_has_child(model, b) && !gtk_tree_model_iter_has_child(model, a))
+    return 1;
 
   // Otherwise just return alphabetical order
   gtk_tree_model_get(model, a, A_TRANS_COLUMN, &a_text, -1);
@@ -1728,6 +1759,7 @@ static gint compare_rows_presets(GtkTreeModel *model, GtkTreeIter *a, GtkTreeIte
 
   gtk_tree_model_get(model, a, P_MODULE_COLUMN, &a_text, -1);
   gtk_tree_model_get(model, b, P_MODULE_COLUMN, &b_text, -1);
+  
   if(*a_text == '\0' && *b_text == '\0')
   {
     g_free(a_text);
@@ -1983,6 +2015,7 @@ static void edit_preset_response(GtkDialog *dialog, gint response_id, dt_gui_pre
     DT_DEBUG_SQLITE3_BIND_DOUBLE(stmt, 12, gtk_spin_button_get_value(g->focal_length_max));
     DT_DEBUG_SQLITE3_BIND_INT(stmt, 13, gtk_toggle_button_get_active(GTK_TOGGLE_BUTTON(g->autoapply)));
     DT_DEBUG_SQLITE3_BIND_INT(stmt, 14, gtk_toggle_button_get_active(GTK_TOGGLE_BUTTON(g->filter)));
+    
     int format = 0;
     for(int k = 0; k < 5; k++)
       format += gtk_toggle_button_get_active(GTK_TOGGLE_BUTTON(g->format_btn[k])) * dt_gui_presets_format_flag[k];
@@ -2007,7 +2040,6 @@ static void edit_preset_response(GtkDialog *dialog, gint response_id, dt_gui_pre
 #endif
 
     // save if accepted
-
     if(gtk_dialog_run(GTK_DIALOG(filechooser)) == GTK_RESPONSE_ACCEPT)
     {
       char *filedir = gtk_file_chooser_get_filename(GTK_FILE_CHOOSER(filechooser));
@@ -2025,55 +2057,59 @@ static void edit_preset_response(GtkDialog *dialog, gint response_id, dt_gui_pre
     sqlite3_stmt *stmt;
     gchar* operation = NULL;
 
-      DT_DEBUG_SQLITE3_PREPARE_V2(dt_database_get(darktable.db),
+    DT_DEBUG_SQLITE3_PREPARE_V2(dt_database_get(darktable.db),
                               "SELECT name, operation FROM data.presets WHERE rowid = ?1",
                               -1, &stmt, NULL);
-      DT_DEBUG_SQLITE3_BIND_INT(stmt, 1, g->rowid);
-      if(sqlite3_step(stmt) == SQLITE_ROW)
-      {
-        operation = g_strdup( (const char*)sqlite3_column_text(stmt,1));
-      }
-      sqlite3_finalize(stmt);
+    DT_DEBUG_SQLITE3_BIND_INT(stmt, 1, g->rowid);
+      
+    if(sqlite3_step(stmt) == SQLITE_ROW)
+      operation = g_strdup( (const char*)sqlite3_column_text(stmt,1));
 
-      GtkWidget *win = gtk_message_dialog_new
+    sqlite3_finalize(stmt);
+
+    GtkWidget *win = gtk_message_dialog_new
         (GTK_WINDOW(_preferences_dialog), GTK_DIALOG_DESTROY_WITH_PARENT | GTK_DIALOG_MODAL,
          GTK_MESSAGE_QUESTION, GTK_BUTTONS_YES_NO,
          _("do you really want to delete the preset `%s'?"), name);
+         
 #ifdef GDK_WINDOWING_QUARTZ
-      dt_osx_disallow_fullscreen(dialog);
+    dt_osx_disallow_fullscreen(dialog);
 #endif
-      gtk_window_set_title(GTK_WINDOW(win), _("delete preset?"));
-      if(gtk_dialog_run(GTK_DIALOG(win)) == GTK_RESPONSE_YES)
+    gtk_window_set_title(GTK_WINDOW(win), _("delete preset?"));
+      
+    if(gtk_dialog_run(GTK_DIALOG(win)) == GTK_RESPONSE_YES)
+    {
+      //deregistering accel...
+      if(operation)
       {
-        //deregistering accel...
-        if(operation)
-        {
-          gchar accel[256];
-          gchar datadir[PATH_MAX] = { 0 };
-          gchar accelpath[PATH_MAX] = { 0 };
+        gchar accel[256];
+        gchar datadir[PATH_MAX] = { 0 };
+        gchar accelpath[PATH_MAX] = { 0 };
 
-          dt_loc_get_user_config_dir(datadir, sizeof(datadir));
-          snprintf(accelpath, sizeof(accelpath), "%s/keyboardrc", datadir);
+        dt_loc_get_user_config_dir(datadir, sizeof(datadir));
+        snprintf(accelpath, sizeof(accelpath), "%s/keyboardrc", datadir);
 
-          gchar* tmp_path = g_strdup_printf("%s/%s", _("preset"), name);
-          g_strlcpy(accel, "<Darktable>", sizeof(accel));
-          dt_accel_path_iop(accel, sizeof(accel), operation, tmp_path);
-          g_free(tmp_path);
-          gtk_accel_map_change_entry(accel, 0, 0, TRUE);
+        gchar* tmp_path = g_strdup_printf("%s/%s", _("preset"), name);
+        g_strlcpy(accel, "<Darktable>", sizeof(accel));
+        dt_accel_path_iop(accel, sizeof(accel), operation, tmp_path);
+        g_free(tmp_path);
+        gtk_accel_map_change_entry(accel, 0, 0, TRUE);
 
           // Saving the changed bindings
           gtk_accel_map_save(accelpath);
-        }
-
-        DT_DEBUG_SQLITE3_PREPARE_V2(dt_database_get(darktable.db),
-                                    "DELETE FROM data.presets WHERE rowid=?1 AND writeprotect=0", -1, &stmt, NULL);
-        DT_DEBUG_SQLITE3_BIND_INT(stmt, 1, g->rowid);
-        sqlite3_step(stmt);
-        sqlite3_finalize(stmt);
       }
-      gtk_widget_destroy(win);
-      if(operation)
-        g_free(operation);
+
+      DT_DEBUG_SQLITE3_PREPARE_V2(dt_database_get(darktable.db),
+                                    "DELETE FROM data.presets WHERE rowid=?1 AND writeprotect=0", -1, &stmt, NULL);
+      DT_DEBUG_SQLITE3_BIND_INT(stmt, 1, g->rowid);
+      sqlite3_step(stmt);
+      sqlite3_finalize(stmt);
+    }
+      
+    gtk_widget_destroy(win);
+    
+    if(operation)
+      g_free(operation);
   }
 
   GtkTreeStore *tree_store = GTK_TREE_STORE(gtk_tree_view_get_model(g->tree));

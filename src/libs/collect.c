@@ -1830,7 +1830,6 @@ static void update_view(dt_lib_collect_rule_t *dr)
     list_view(dr);
 }
 
-
 static void _lib_collect_gui_update(dt_lib_module_t *self)
 {
   dt_lib_collect_t *d = (dt_lib_collect_t *)self->data;
@@ -2024,8 +2023,8 @@ static void row_activated_with_event(GtkTreeView *view, GtkTreePath *path, GtkTr
 
       gchar *text2;
       gtk_tree_model_get(model, &iter2, DT_LIB_COLLECT_COL_PATH, &text2, -1);
-
       gchar *n_text;
+      
       if(item == DT_COLLECTION_PROP_DAY || is_time_property(item))
         n_text = g_strdup_printf("[%s;%s]", text2, text); // dates are in reverse order
       else
@@ -2103,6 +2102,7 @@ static void row_activated_with_event(GtkTreeView *view, GtkTreePath *path, GtkTr
                                   darktable.view_manager->proxy.module_collect.module);
   if(order_request)
     dt_control_signal_raise(darktable.signals, DT_SIGNAL_IMAGES_ORDER_CHANGE, order);
+
   dt_collection_update_query(darktable.collection, DT_COLLECTION_CHANGE_NEW_QUERY, NULL);
   dt_control_signal_unblock_by_func(darktable.signals, G_CALLBACK(collection_updated),
                                     darktable.view_manager->proxy.module_collect.module);
@@ -2129,7 +2129,6 @@ static void entry_activated(GtkWidget *entry, dt_lib_collect_rule_t *d)
   {
     view = c->view;
     model = gtk_tree_view_get_model(GTK_TREE_VIEW(view));
-
     rows = gtk_tree_model_iter_n_children(model, NULL);
 
     // if only one row, press enter in entry box to fill it with the row value
@@ -2150,6 +2149,7 @@ static void entry_activated(GtkWidget *entry, dt_lib_collect_rule_t *d)
       }
     }
   }
+  
   dt_control_signal_block_by_func(darktable.signals, G_CALLBACK(collection_updated),
                                   darktable.view_manager->proxy.module_collect.module);
   dt_collection_update_query(darktable.collection, DT_COLLECTION_CHANGE_NEW_QUERY, NULL);
@@ -2174,6 +2174,7 @@ int position()
 static gboolean entry_focus_in_callback(GtkWidget *w, GdkEventFocus *event, dt_lib_collect_rule_t *d)
 {
   dt_lib_collect_t *c = get_collect(d);
+  
   if(c->active_rule != d->num)
   {
     c->active_rule = d->num;
@@ -2188,6 +2189,7 @@ static void menuitem_mode(GtkMenuItem *menuitem, dt_lib_collect_rule_t *d)
   // add next row with and operator
   const int _a = dt_conf_get_int("plugins/lighttable/collect/num_rules");
   const int active = CLAMP(_a, 1, MAX_RULES);
+  
   if(active < MAX_RULES)
   {
     char confname[200] = { 0 };
@@ -2201,6 +2203,7 @@ static void menuitem_mode(GtkMenuItem *menuitem, dt_lib_collect_rule_t *d)
     c->active_rule = active;
     c->view_rule = -1;
   }
+  
   dt_collection_update_query(darktable.collection, DT_COLLECTION_CHANGE_NEW_QUERY, NULL);
 }
 
@@ -2208,6 +2211,7 @@ static void menuitem_mode_change(GtkMenuItem *menuitem, dt_lib_collect_rule_t *d
 {
   // add next row with and operator
   const int num = d->num + 1;
+  
   if(num < MAX_RULES && num > 0)
   {
     char confname[200] = { 0 };
@@ -2215,6 +2219,7 @@ static void menuitem_mode_change(GtkMenuItem *menuitem, dt_lib_collect_rule_t *d
     const dt_lib_collect_mode_t mode = GPOINTER_TO_INT(g_object_get_data(G_OBJECT(menuitem), "menuitem_mode"));
     dt_conf_set_int(confname, mode);
   }
+  
   dt_lib_collect_t *c = get_collect(d);
   c->view_rule = -1;
   dt_collection_update_query(darktable.collection, DT_COLLECTION_CHANGE_NEW_QUERY, NULL);
@@ -2261,9 +2266,8 @@ static void filmrolls_removed(gpointer instance, gpointer self)
 
   // update tree
   if (d->view_rule != DT_COLLECTION_PROP_FOLDERS)
-  {
     d->view_rule = -1;
-  }
+
   d->rule[d->active_rule].typing = FALSE;
   _lib_collect_gui_update(self);
 }
@@ -2292,8 +2296,11 @@ static void tag_changed(gpointer instance, gpointer self)
     gboolean needs_update = FALSE;
     for(int i = 0; i < d->nb_rules && !needs_update; i++)
     {
-      needs_update = needs_update || _combo_get_active_collection(GTK_COMBO_BOX(d->rule[i].combo)) == DT_COLLECTION_PROP_TAG;
+      needs_update = needs_update
+                     || _combo_get_active_collection(GTK_COMBO_BOX(d->rule[i].combo)) 
+                        == DT_COLLECTION_PROP_TAG;
     }
+    
     if(needs_update){
       // we have tags as one of rules, needs reload.
       dt_control_signal_block_by_func(darktable.signals, G_CALLBACK(collection_updated),
@@ -2366,6 +2373,7 @@ static void menuitem_clear(GtkMenuItem *menuitem, dt_lib_collect_rule_t *d)
   const int _a = dt_conf_get_int("plugins/lighttable/collect/num_rules");
   const int active = CLAMP(_a, 1, MAX_RULES);
   dt_lib_collect_t *c = get_collect(d);
+  
   if(active > 1)
   {
     dt_conf_set_int("plugins/lighttable/collect/num_rules", active - 1);
@@ -2388,6 +2396,7 @@ static void menuitem_clear(GtkMenuItem *menuitem, dt_lib_collect_rule_t *d)
     const int item = dt_conf_get_int(confname);
     snprintf(confname, sizeof(confname), "plugins/lighttable/collect/string%1d", i + 1);
     gchar *string = dt_conf_get_string(confname);
+    
     if(string)
     {
       snprintf(confname, sizeof(confname), "plugins/lighttable/collect/mode%1d", i);
@@ -2478,6 +2487,7 @@ void gui_init(dt_lib_module_t *self)
 
   GtkBox *box = NULL;
   GtkWidget *w = NULL;
+  
   for(int i = 0; i < MAX_RULES; i++)
   {
     d->rule[i].num = i;
@@ -2496,6 +2506,7 @@ void gui_init(dt_lib_module_t *self)
     for(int k = 0; k < DT_COLLECTION_PROP_LAST; k++)
     {
       const char *name = dt_collection_name(k);
+      
       if(name)
       {
         GtkTreeIter iter;
@@ -2503,6 +2514,7 @@ void gui_init(dt_lib_module_t *self)
         gtk_list_store_set(GTK_LIST_STORE(model), &iter, 0, name, 1, k, -1);
       }
     }
+    
     g_signal_connect(G_OBJECT(w), "changed", G_CALLBACK(combo_changed), d->rule + i);
     gtk_box_pack_start(box, w, FALSE, FALSE, 0);
 

@@ -217,31 +217,35 @@ static void _draw_color_toggle(cairo_t *cr, float x, float y, float width, float
   cairo_fill_preserve(cr);
 
   if(state)
-    cairo_set_source_rgba(cr, 1.0, 1.0, 1.0, 0.5);
+    cairo_set_source_rgba(cr, 1.0, 1.0, 1.0, 0.5);//1.0, 1.0, 1.0,
   else
-    cairo_set_source_rgba(cr, 0.0, 0.0, 0.0, 0.5);
+    cairo_set_source_rgba(cr, 0.0, 0.0, 0.0, 0.5);//0.0, 0.0, 0.0,
 
   cairo_set_line_width(cr, border);
   cairo_stroke(cr);
 }
+
+  // clear bg
+/*  cairo_set_source_rgb(cr, .2, .2, .2);
+  cairo_paint(cr);*/
 
 static void _draw_histogram_scale_toggle(cairo_t *cr, float x, float y, float width, float height, int mode)
 {
   cairo_save(cr);
   cairo_translate(cr, x, y);
 
-  // border
+  // border  /********************************/
   const float border = MIN(width * .05, height * .05);
-  set_color(cr, darktable.bauhaus->graph_border);
+  set_color(cr, darktable.bauhaus->graph_border);  // what colour is it set to?? 
   cairo_rectangle(cr, border, border, width - 2.0 * border, height - 2.0 * border);
   cairo_fill_preserve(cr);
-  cairo_set_source_rgba(cr, 0.0, 0.0, 0.0, 0.5);
+  cairo_set_source_rgba(cr, 0.0, 0.0, 0.0, 0.5);//(cr, 0.0, 0.0, 0.0, 0.5)  
   cairo_set_line_width(cr, border);
   cairo_stroke(cr);
 
   cairo_set_source_rgba(cr, 1.0, 1.0, 1.0, 0.5);
   cairo_move_to(cr, 2.0 * border, height - 2.0 * border);
-
+/**************************************/
   switch(mode)
   {
     case DT_LIB_HISTOGRAM_LINEAR:
@@ -385,8 +389,8 @@ static gboolean _lib_histogram_draw_callback(GtkWidget *widget, cairo_t *crf, gp
   return TRUE;
 }
 
-static gboolean _lib_histogram_motion_notify_callback(GtkWidget *widget, GdkEventMotion *event,
-                                                      gpointer user_data)
+static gboolean _lib_histogram_motion_notify_callback(GtkWidget *widget,
+                              GdkEventMotion *event, gpointer user_data)
 {
   dt_lib_module_t *self = (dt_lib_module_t *)user_data;
   dt_lib_histogram_t *d = (dt_lib_histogram_t *)self->data;
