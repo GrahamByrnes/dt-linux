@@ -945,7 +945,7 @@ static gboolean dt_iop_tonecurve_draw(GtkWidget *widget, cairo_t *crf, gpointer 
   cairo_set_line_width(cr, DT_PIXEL_APPLY_DPI(1.0));
   //set_color(cr, darktable.bauhaus->graph_border);
 
-  cairo_set_source_rgb(cr, .3, .3, .3);//********************
+  cairo_set_source_rgb(cr, .35, .35, .35);//********************
   cairo_rectangle(cr, 0, 0, width, height);
   cairo_stroke_preserve(cr);
 
@@ -968,8 +968,8 @@ static gboolean dt_iop_tonecurve_draw(GtkWidget *widget, cairo_t *crf, gpointer 
     dt_draw_grid(cr, 4, 0, 0, width, height);
 
   // draw identity line
-  cairo_move_to(cr, 0, height);
-  cairo_line_to(cr, width, 0);
+  //cairo_move_to(cr, 0, height);
+  //cairo_line_to(cr, width, 0);/******************/
   cairo_stroke(cr);
   cairo_translate(cr, 0, height);
   draw_picker_helper(user_data, height, width, cst, cr);
@@ -994,15 +994,15 @@ static gboolean dt_iop_tonecurve_draw(GtkWidget *widget, cairo_t *crf, gpointer 
   cairo_stroke(cr);
 
   // draw node positions
-  cairo_set_line_width(cr, DT_PIXEL_APPLY_DPI(3));
+  cairo_set_line_width(cr, DT_PIXEL_APPLY_DPI(2));
   for(int k = 0; k < nodes; k++)
   {
     const float x = to_log(tonecurve[k].x, c->loglogscale, c->semilog, chan, 0),
                 y = to_log(tonecurve[k].y, c->loglogscale, c->semilog, chan, 1);
 
-    cairo_arc(cr, x * width, -y * height, DT_PIXEL_APPLY_DPI(4), 0, 2.0 * M_PI);
+    cairo_arc(cr, x * width, -y * height, DT_PIXEL_APPLY_DPI(2), 0, 2.0 * M_PI);
     set_color(cr, darktable.bauhaus->graph_fg);
-    cairo_stroke_preserve(cr);
+    cairo_stroke(cr);
     set_color(cr, darktable.bauhaus->graph_bg);
     cairo_fill(cr);
   }
@@ -1021,7 +1021,7 @@ static gboolean dt_iop_tonecurve_draw(GtkWidget *widget, cairo_t *crf, gpointer 
     snprintf(text, sizeof(text), "100.00 / 100.00 ( +100.00)");
     pango_layout_set_text(layout, text, -1);
     pango_layout_get_pixel_extents(layout, &ink, NULL);
-    pango_font_description_set_absolute_size(desc, width*1.0/ink.width * PANGO_SCALE);
+    pango_font_description_set_absolute_size(desc, width * 1.0/ink.width * PANGO_SCALE);
     pango_layout_set_font_description(layout, desc);
 
     const float min_scale_value = chan == ch_L ? 0.0f : -128.0f;
@@ -1031,8 +1031,8 @@ static gboolean dt_iop_tonecurve_draw(GtkWidget *widget, cairo_t *crf, gpointer 
     const float y_node_value = tonecurve[c->selected].y * (max_scale_value - min_scale_value) + min_scale_value;
     const float d_node_value = y_node_value - x_node_value;
     snprintf(text, sizeof(text), "%.1f / %.1f ( %+.1f)", x_node_value, y_node_value, d_node_value);
-
-    set_color(cr, darktable.bauhaus->graph_fg);
+    cairo_set_source_rgb(cr, 0.1, 0.1, 0.1);
+    //set_color(cr, darktable.bauhaus->graph_fg);
     pango_layout_set_text(layout, text, -1);
     pango_layout_get_pixel_extents(layout, &ink, NULL);
     cairo_move_to(cr, 0.98f * width - ink.width - ink.x, -0.02 * height - ink.height - ink.y);

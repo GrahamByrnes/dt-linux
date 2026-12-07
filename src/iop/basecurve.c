@@ -41,7 +41,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-#define DT_GUI_CURVE_EDITOR_INSET DT_PIXEL_APPLY_DPI(5)
+#define DT_GUI_CURVE_EDITOR_INSET DT_PIXEL_APPLY_DPI(1)
 #define DT_GUI_CURVE_INFL .3f
 #define DT_IOP_TONECURVE_RES 256
 #define MAXNODES 20
@@ -367,13 +367,14 @@ static gboolean dt_iop_basecurve_draw(GtkWidget *widget, cairo_t *crf, gpointer 
   height -= 2 * inset;
 
   cairo_set_line_width(cr, DT_PIXEL_APPLY_DPI(1.0));
-  cairo_set_source_rgb(cr, .3, .3, .3);
+  cairo_set_source_rgb(cr, .35, .35, .35);
   cairo_rectangle(cr, 0, 0, width, height);
   cairo_stroke(cr);
 
   cairo_set_source_rgb(cr, 0.45, 0.45, 0.45);
   cairo_rectangle(cr, 0, 0, width, height);
   cairo_fill(cr);
+
 
   cairo_translate(cr, 0, height);
   if(c->selected >= 0)
@@ -395,7 +396,7 @@ static gboolean dt_iop_basecurve_draw(GtkWidget *widget, cairo_t *crf, gpointer 
     snprintf(text, sizeof(text), "100.00 / 100.00 ( +100.00)");
     pango_layout_set_text(layout, text, -1);
     pango_layout_get_pixel_extents(layout, &ink, NULL);
-    pango_font_description_set_absolute_size(desc, (double)width / ink.width * PANGO_SCALE);
+    pango_font_description_set_absolute_size(desc, width * 1.0 / ink.width * PANGO_SCALE);
     pango_layout_set_font_description(layout, desc);
 
     snprintf(text, sizeof(text), "%.2f / %.2f ( %+.2f)", x_node_value, y_node_value, d_node_value);
@@ -413,13 +414,13 @@ static gboolean dt_iop_basecurve_draw(GtkWidget *widget, cairo_t *crf, gpointer 
 
   // draw grid
   cairo_set_line_width(cr, DT_PIXEL_APPLY_DPI(1));
-  cairo_set_source_rgb(cr, .1, .1, .1);
+  set_color(cr, darktable.bauhaus->graph_border);;
   if(c->loglogscale)
     dt_draw_loglog_grid(cr, 4, 0, 0, width, height, c->loglogscale + 1.0f);
   else
     dt_draw_grid(cr, 4, 0, 0, width, height);
 
-  // draw selected cursor
+  // enlarge selected node
   cairo_set_line_width(cr, DT_PIXEL_APPLY_DPI(1.0));
 
   if(c->selected >= 0)
@@ -427,7 +428,7 @@ static gboolean dt_iop_basecurve_draw(GtkWidget *widget, cairo_t *crf, gpointer 
     cairo_set_source_rgb(cr, .9, .9, .9);
     const float x = to_log(basecurve[c->selected].x, c->loglogscale),
                 y = to_log(basecurve[c->selected].y, c->loglogscale);
-    cairo_arc(cr, x * width, y * height, DT_PIXEL_APPLY_DPI(4), 0, 2. * M_PI);
+    cairo_arc(cr, x * width, y * height, DT_PIXEL_APPLY_DPI(6), 0, 2.0 * M_PI);
     cairo_stroke(cr);
   }
 
@@ -454,16 +455,15 @@ static gboolean dt_iop_basecurve_draw(GtkWidget *widget, cairo_t *crf, gpointer 
   cairo_stroke(cr);
   
   // draw nodes positions
-  cairo_set_line_width(cr, DT_PIXEL_APPLY_DPI(3.0));
-  //cairo_set_source_rgb(cr, 0.6, 0.6, 0.6);
+  cairo_set_line_width(cr, DT_PIXEL_APPLY_DPI(2.0));
+  cairo_set_source_rgb(cr, 0.6, 0.6, 0.6);
   set_color(cr, darktable.bauhaus->graph_fg);
   for(int k = 0; k < nodes; k++)
   {
     const float x = to_log(basecurve[k].x, c->loglogscale), y = to_log(basecurve[k].y, c->loglogscale);
-    cairo_arc(cr, x * width, y * height, DT_PIXEL_APPLY_DPI(3), 0, 2.0 * M_PI);
+    cairo_arc(cr, x * width, y * height, DT_PIXEL_APPLY_DPI(2), 0, 2.0 * M_PI);
     cairo_stroke(cr);
   }
-
 
   cairo_destroy(cr);
   cairo_set_source_surface(crf, cst, 0, 0);
@@ -833,7 +833,7 @@ void gui_init(struct dt_iop_module_t *self)
   self->widget = gtk_box_new(GTK_ORIENTATION_VERTICAL, DT_BAUHAUS_SPACE);
 
   c->area = GTK_DRAWING_AREA(dtgtk_drawing_area_new_with_aspect_ratio(1.0));
-  gtk_widget_set_tooltip_text(GTK_WIDGET(c->area), _("works on RGB channels"));
+  //gtk_widget_set_tooltip_text(GTK_WIDGET(c->area), _("works on RGB channels"));
 
   gtk_box_pack_start(GTK_BOX(self->widget), GTK_WIDGET(c->area), TRUE, TRUE, 0);
   
