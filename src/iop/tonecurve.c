@@ -943,11 +943,13 @@ static gboolean dt_iop_tonecurve_draw(GtkWidget *widget, cairo_t *crf, gpointer 
 
   // Draw frame borders
   cairo_set_line_width(cr, DT_PIXEL_APPLY_DPI(1.0));
-  set_color(cr, darktable.bauhaus->graph_border);
+  //set_color(cr, darktable.bauhaus->graph_border);
+
+  cairo_set_source_rgb(cr, .3, .3, .3);//********************
   cairo_rectangle(cr, 0, 0, width, height);
   cairo_stroke_preserve(cr);
 
-  cairo_set_source_rgb(cr, .4, .4, .4); //.3
+  cairo_set_source_rgb(cr, .45, .45, .45); 
   cairo_rectangle(cr, 0, 0, width, height);
   cairo_fill(cr);
   // draw grid
@@ -972,7 +974,7 @@ static gboolean dt_iop_tonecurve_draw(GtkWidget *widget, cairo_t *crf, gpointer 
   cairo_translate(cr, 0, height);
   draw_picker_helper(user_data, height, width, cst, cr);
   // draw curve
-  cairo_set_line_width(cr, DT_PIXEL_APPLY_DPI(3));
+  cairo_set_line_width(cr, DT_PIXEL_APPLY_DPI(3.0));
   set_color(cr, darktable.bauhaus->graph_fg);
 
   for(int k = 0; k < DT_IOP_TONECURVE_RES; k++)
@@ -998,7 +1000,7 @@ static gboolean dt_iop_tonecurve_draw(GtkWidget *widget, cairo_t *crf, gpointer 
     const float x = to_log(tonecurve[k].x, c->loglogscale, c->semilog, chan, 0),
                 y = to_log(tonecurve[k].y, c->loglogscale, c->semilog, chan, 1);
 
-    cairo_arc(cr, x * width, -y * height, DT_PIXEL_APPLY_DPI(4), 0, 2. * M_PI);
+    cairo_arc(cr, x * width, -y * height, DT_PIXEL_APPLY_DPI(4), 0, 2.0 * M_PI);
     set_color(cr, darktable.bauhaus->graph_fg);
     cairo_stroke_preserve(cr);
     set_color(cr, darktable.bauhaus->graph_bg);

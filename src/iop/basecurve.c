@@ -361,32 +361,17 @@ static gboolean dt_iop_basecurve_draw(GtkWidget *widget, cairo_t *crf, gpointer 
   int width = allocation.width, height = allocation.height;
   cairo_surface_t *cst = dt_cairo_image_surface_create(CAIRO_FORMAT_ARGB32, width, height);
   cairo_t *cr = cairo_create(cst);
-  // clear bg
-/*  cairo_set_source_rgb(cr, .2, .2, .2);
-  cairo_paint(cr);*/
 
   cairo_translate(cr, inset, inset);
   width -= 2 * inset;
   height -= 2 * inset;
-/*
-#if 0
-  // draw shadow around
-  float alpha = 1.0f;
-  for(int k=0; k<inset; k++)
-  {
-    cairo_rectangle(cr, -k, -k, width + 2*k, height + 2*k);
-    cairo_set_source_rgba(cr, 0, 0, 0, alpha);
-    alpha *= 0.6f;
-    cairo_fill(cr);
-  }
-#else */
+
   cairo_set_line_width(cr, DT_PIXEL_APPLY_DPI(1.0));
-  cairo_set_source_rgb(cr, .1, .1, .1);
+  cairo_set_source_rgb(cr, .3, .3, .3);
   cairo_rectangle(cr, 0, 0, width, height);
   cairo_stroke(cr);
-//#endif
 
-  cairo_set_source_rgb(cr, 0.4, 0.4, 0.4);
+  cairo_set_source_rgb(cr, 0.45, 0.45, 0.45);
   cairo_rectangle(cr, 0, 0, width, height);
   cairo_fill(cr);
 
@@ -427,25 +412,15 @@ static gboolean dt_iop_basecurve_draw(GtkWidget *widget, cairo_t *crf, gpointer 
   cairo_scale(cr, 1.0f, -1.0f);
 
   // draw grid
-  cairo_set_line_width(cr, DT_PIXEL_APPLY_DPI(.4));
+  cairo_set_line_width(cr, DT_PIXEL_APPLY_DPI(1));
   cairo_set_source_rgb(cr, .1, .1, .1);
   if(c->loglogscale)
     dt_draw_loglog_grid(cr, 4, 0, 0, width, height, c->loglogscale + 1.0f);
   else
     dt_draw_grid(cr, 4, 0, 0, width, height);
 
-  // draw nodes positions
-  cairo_set_line_width(cr, DT_PIXEL_APPLY_DPI(1.));
-  cairo_set_source_rgb(cr, 0.6, 0.6, 0.6);
-  for(int k = 0; k < nodes; k++)
-  {
-    const float x = to_log(basecurve[k].x, c->loglogscale), y = to_log(basecurve[k].y, c->loglogscale);
-    cairo_arc(cr, x * width, y * height, DT_PIXEL_APPLY_DPI(3), 0, 2. * M_PI);
-    cairo_stroke(cr);
-  }
-
   // draw selected cursor
-  cairo_set_line_width(cr, DT_PIXEL_APPLY_DPI(1.));
+  cairo_set_line_width(cr, DT_PIXEL_APPLY_DPI(1.0));
 
   if(c->selected >= 0)
   {
@@ -457,9 +432,8 @@ static gboolean dt_iop_basecurve_draw(GtkWidget *widget, cairo_t *crf, gpointer 
   }
 
   // draw curve
-  cairo_set_line_width(cr, DT_PIXEL_APPLY_DPI(2.));
+  cairo_set_line_width(cr, DT_PIXEL_APPLY_DPI(3.0));
   cairo_set_source_rgb(cr, .9, .9, .9);
-  // cairo_set_line_cap  (cr, CAIRO_LINE_CAP_SQUARE);
   cairo_move_to(cr, 0, height * to_log(c->draw_ys[0], c->loglogscale + 1.0f));
   for(int k = 1; k < DT_IOP_TONECURVE_RES; k++)
   {
@@ -478,6 +452,18 @@ static gboolean dt_iop_basecurve_draw(GtkWidget *widget, cairo_t *crf, gpointer 
     }
   }
   cairo_stroke(cr);
+  
+  // draw nodes positions
+  cairo_set_line_width(cr, DT_PIXEL_APPLY_DPI(3.0));
+  //cairo_set_source_rgb(cr, 0.6, 0.6, 0.6);
+  set_color(cr, darktable.bauhaus->graph_fg);
+  for(int k = 0; k < nodes; k++)
+  {
+    const float x = to_log(basecurve[k].x, c->loglogscale), y = to_log(basecurve[k].y, c->loglogscale);
+    cairo_arc(cr, x * width, y * height, DT_PIXEL_APPLY_DPI(3), 0, 2.0 * M_PI);
+    cairo_stroke(cr);
+  }
+
 
   cairo_destroy(cr);
   cairo_set_source_surface(crf, cst, 0, 0);

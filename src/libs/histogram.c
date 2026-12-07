@@ -261,6 +261,43 @@ static void _draw_histogram_scale_toggle(cairo_t *cr, float x, float y, float wi
   cairo_restore(cr);
 }
 
+/******************
+  const int inset = DT_GUI_CURVE_EDITOR_INSET;
+  GtkAllocation allocation;
+  gtk_widget_get_allocation(widget, &allocation);
+  int width = allocation.width, height = allocation.height;
+  cairo_surface_t *cst = dt_cairo_image_surface_create(CAIRO_FORMAT_ARGB32, width, height);
+  cairo_t *cr = cairo_create(cst);
+  cairo_translate(cr, inset, inset);
+  width -= 2 * inset;
+  height -= 2 * inset;
+  char text[256];
+
+  // Draw frame borders
+  cairo_set_line_width(cr, DT_PIXEL_APPLY_DPI(1.0));
+  set_color(cr, darktable.bauhaus->graph_border);
+  cairo_rectangle(cr, 0, 0, width, height);
+  cairo_stroke_preserve(cr);
+
+  cairo_set_source_rgb(cr, .4, .4, .4); //.3
+  cairo_rectangle(cr, 0, 0, width, height);
+  cairo_fill(cr);
+  // draw grid
+  set_color(cr, darktable.bauhaus->graph_border);
+  
+  if (c->loglogscale > 0.0f && chan == ch_L)
+  {
+    if (c->semilog == 0)
+      dt_draw_loglog_grid(cr, 4, 0, height, width, 0, c->loglogscale + 1.0f);
+    else if (c->semilog == 1)
+      dt_draw_semilog_x_grid(cr, 4, 0, height, width, 0, c->loglogscale + 1.0f);
+    else if (c->semilog == -1)
+      dt_draw_semilog_y_grid(cr, 4, 0, height, width, 0, c->loglogscale + 1.0f);
+  }
+  else
+    dt_draw_grid(cr, 4, 0, 0, width, height);
+****************/
+
 static gboolean _lib_histogram_configure_callback(GtkWidget *widget, GdkEventConfigure *event, gpointer user_data)
 {
   dt_lib_module_t *self = (dt_lib_module_t *)user_data;
@@ -335,26 +372,16 @@ static gboolean _lib_histogram_draw_callback(GtkWidget *widget, cairo_t *crf, gp
   cairo_rectangle(cr, 0, 0, width, height);
   set_color(cr, darktable.bauhaus->graph_border);
   cairo_stroke_preserve(cr);
-  set_color(cr, darktable.bauhaus->graph_bg);
+  //set_color(cr, darktable.bauhaus->graph_bg);
+  cairo_set_source_rgb(cr, .45, .45, .45);
   cairo_fill(cr);
   cairo_restore(cr);
-
-  // exposure change regions
-  if(d->highlight == DT_LIB_HISTOGRAM_HIGHLIGHT_BLACK_POINT)
-  {
-    cairo_set_source_rgb(cr, .1, .1, .1);  /*****/
-    cairo_rectangle(cr, 0, 0, 0.2 * width, height);
-    cairo_fill(cr);
-  }
-  else if(d->highlight == DT_LIB_HISTOGRAM_HIGHLIGHT_EXPOSURE)
-  {
-    cairo_set_source_rgb(cr, .1, .1, .1);
-    cairo_rectangle(cr, 0.2 * width, 0, width, height);
-    cairo_fill(cr);
-  }
   
   // draw grid
-  set_color(cr, darktable.bauhaus->graph_grid);  // 
+  //set_color(cr, darktable.bauhaus->graph_border);  // 
+  cairo_set_line_width(cr, DT_PIXEL_APPLY_DPI(1.0));
+  cairo_set_source_rgb(cr, .1, .1, .1);
+
   dt_draw_grid(cr, 4, 0, 0, width, height);
   // darkroom view: draw scope so long as preview pipe is finished
   dt_pthread_mutex_lock(&d->lock);
@@ -363,7 +390,7 @@ static gboolean _lib_histogram_draw_callback(GtkWidget *widget, cairo_t *crf, gp
   {
     cairo_save(cr);
     uint8_t mask[3] = { d->red, d->green, d->blue };
-    _lib_histogram_draw_histogram(d, cr, width, height, mask);
+    _lib_histogram_draw_histogram(d, cr, width, height, mask);//**********************
     cairo_restore(cr);
   }
 
