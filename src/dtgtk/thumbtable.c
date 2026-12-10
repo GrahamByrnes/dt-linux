@@ -281,16 +281,6 @@ static void _pos_get_next(dt_thumbtable_t *table, int *x, int *y)
   }
   else if(table->mode == DT_THUMBTABLE_MODE_FILMSTRIP)
     *x += table->thumb_size;
-  else if(table->mode == DT_THUMBTABLE_MODE_ZOOM)
-  {
-    *x += table->thumb_size;
-
-    if(*x + table->thumb_size > table->thumbs_area.x + table->thumbs_per_row * table->thumb_size)
-    {
-      *x = table->thumbs_area.x;
-      *y += table->thumb_size;
-    }
-  }
 }
 
 // get the position of the previous image after the one at (x,y)
@@ -308,16 +298,6 @@ static void _pos_get_previous(dt_thumbtable_t *table, int *x, int *y)
   }
   else if(table->mode == DT_THUMBTABLE_MODE_FILMSTRIP)
     *x -= table->thumb_size;
-  else if(table->mode == DT_THUMBTABLE_MODE_ZOOM)
-  {
-    *x -= table->thumb_size;
-
-    if(*x < table->thumbs_area.x)
-    {
-      *x = table->thumbs_area.x + (table->thumbs_per_row - 1) * table->thumb_size;
-      *y -= table->thumb_size;
-    }
-  }
 }
 
 // compute thumb_size, thumbs_per_row and rows for the current widget size
@@ -370,22 +350,6 @@ static gboolean _compute_sizes(dt_thumbtable_t *table, const gboolean force)
       else
         table->rows += 1;
 
-      ret = TRUE;
-    }
-  }
-  else if(table->mode == DT_THUMBTABLE_MODE_ZOOM)
-  {
-    const int npr = dt_view_lighttable_get_zoom(darktable.view_manager);
- 
-    if(force || allocation.width != table->view_width
-             || allocation.height != table->view_height)
-    {
-      table->thumbs_per_row = DT_ZOOMABLE_NB_PER_ROW;
-      table->view_width = allocation.width;
-      table->view_height = allocation.height;
-      table->thumb_size = table->view_width / npr;
-      table->rows = (table->view_height - table->thumbs_area.y) / table->thumb_size + 1;
-      table->center_offset = 0;
       ret = TRUE;
     }
   }
@@ -448,10 +412,9 @@ static gboolean _thumbtable_update_scrollbars(dt_thumbtable_t *table)
     
     return (lbefore + lafter > table->rows - 1);
   }
-  /* In filemanager, no horizontal bar, and vertical bar reference is 1 thumb.
-     We make sure to show a scrollbar - and thus keep thumbs slightly smaller -
-     if not showing it required to avoid an unstable state.
-  */
+  // In filemanager, no horizontal bar, and vertical bar reference is 1 thumb.
+  //   We make sure to show a scrollbar - and thus keep thumbs slightly smaller -
+  //  if not showing it required to avoid an unstable state.
   const int bar = gtk_widget_get_allocated_width(darktable.gui->scrollbars.vscrollbar);
   const float thresh = (float)(table->view_width / table->thumbs_per_row)
                     / (float)((table->view_width - bar) / table->thumbs_per_row) - 1.0f;
@@ -503,10 +466,8 @@ static int _thumbs_load_needed(dt_thumbtable_t *table)
   
    // we load image at the beginning
   if(first->rowid > 1
-     && (((table->mode == DT_THUMBTABLE_MODE_FILEMANAGER
-           || table->mode == DT_THUMBTABLE_MODE_ZOOM)
-     && first->y > 0)
-           || (table->mode == DT_THUMBTABLE_MODE_FILMSTRIP
+     && ((table->mode == DT_THUMBTABLE_MODE_FILEMANAGER
+     && first->y > 0) || (table->mode == DT_THUMBTABLE_MODE_FILMSTRIP
      && first->x > 0)))
   {
     int space = first->y;
@@ -563,10 +524,8 @@ static int _thumbs_load_needed(dt_thumbtable_t *table)
   if((table->mode == DT_THUMBTABLE_MODE_FILEMANAGER 
        && last->y + table->thumb_size < table->view_height
        && last->x >= table->thumb_size * (table->thumbs_per_row - 1))
-     || (table->mode == DT_THUMBTABLE_MODE_FILMSTRIP 
-       && last->x + table->thumb_size < table->view_width)
-     || (table->mode == DT_THUMBTABLE_MODE_ZOOM 
-       && last->y + table->thumb_size < table->view_height))
+          || (table->mode == DT_THUMBTABLE_MODE_FILMSTRIP 
+       && last->x + table->thumb_size < table->view_width))
   {
     int space = table->view_height - (last->y + table->thumb_size);
     if(table->mode == DT_THUMBTABLE_MODE_FILMSTRIP)
@@ -656,15 +615,6 @@ static gboolean _move(dt_thumbtable_t *table, const int x, const int y, gboolean
       const int middle = (table->view_width - table->thumb_size) / 2;
       posx = CLAMP(posx, middle - last->x, middle - first->x);
     }
-    else if(table->mode == DT_THUMBTABLE_MODE_ZOOM)
-    {
-      // we stop before thumb area completely disappears from screen
-      const int space = table->thumb_size * 0.05; // we want at least 1/20 thumb to stay visible
-      posy = MIN(table->view_height - space - table->thumbs_area.y, posy);
-      posy = MAX(space - table->thumbs_area.y - table->thumbs_area.height, posy);
-      posx = MIN(table->view_width - space - table->thumbs_area.x, posx);
-      posx = MAX(space - table->thumbs_area.x - table->thumbs_area.width, posx);
-    }
   }
 
   if(posy == 0 && posx == 0)
@@ -701,18 +651,8 @@ static gboolean _move(dt_thumbtable_t *table, const int x, const int y, gboolean
     table->offset = MAX(1, table->offset - posx / table->thumb_size);
     table->offset_imgid = _thumb_get_imgid(table->offset);
   }
-  else if(table->mode == DT_THUMBTABLE_MODE_ZOOM)
-  {
-    dt_thumbnail_t *first = table->list->data;
-    table->offset = first->rowid;
-    table->offset_imgid = first->imgid;
-  }
   // and we store it
   dt_conf_set_int("plugins/lighttable/recentcollect/pos0", table->offset);
-
-  if(table->mode == DT_THUMBTABLE_MODE_ZOOM)
-    dt_conf_set_int("lighttable/zoomable/last_offset", table->offset);
-
   // update scrollbars
   _thumbtable_update_scrollbars(table);
   return TRUE;
@@ -731,84 +671,6 @@ static dt_thumbnail_t *_thumbtable_get_thumb(dt_thumbtable_t *table, const int i
       return th;
   }
   return NULL;
-}
-
-// change zoom value for the zoomable thumbtable
-static void _zoomable_zoom(dt_thumbtable_t *table, int oldzoom, int newzoom)
-{
-  // determine the center of the zoom
-  int x = 0;
-  int y = 0;
-  if(table->mouse_inside)
-  {
-    // if the mouse is inside the table, let's use his position
-    gdk_window_get_origin(gtk_widget_get_window(table->widget), &x, &y);
-    x = table->last_x - x;
-    y = table->last_y - y;
-  }
-  else
-  {
-    // otherwise we use the center of the view
-    x = table->view_width / 2;
-    y = table->view_height / 2;
-  }
-
-  const int new_size = table->view_width / newzoom;
-  const double ratio = (double)new_size / (double)table->thumb_size;
-
-  // we get row/column numbers of the image under cursor
-  const int anchor_x = (x - table->thumbs_area.x) / table->thumb_size;
-  const int anchor_y = (y - table->thumbs_area.y) / table->thumb_size;
-  // we compute the new position of this image. This will be our reference to compute sizes of other thumbs
-  const int anchor_posx = x - (x - anchor_x * table->thumb_size - table->thumbs_area.x) * ratio;
-  const int anchor_posy = y - (y - anchor_y * table->thumb_size - table->thumbs_area.y) * ratio;
-
-  // we move and resize each thumbs
-  for(const GList *l = table->list; l; l = g_list_next(l))
-  {
-    dt_thumbnail_t *th = l->data;
-    // we get row/column numbers
-    const int posx = (th->x - table->thumbs_area.x) / table->thumb_size;
-    const int posy = (th->y - table->thumbs_area.y) / table->thumb_size;
-    // we compute new position taking anchor image as reference
-    th->x = anchor_posx - (anchor_x - posx) * new_size;
-    th->y = anchor_posy - (anchor_y - posy) * new_size;
-    gtk_layout_move(GTK_LAYOUT(table->widget), th->w_main, th->x, th->y);
-
-    dt_thumbnail_resize(th, new_size, new_size, FALSE);
-  }
-
-  // we update table values
-  table->thumb_size = new_size;
-  _pos_compute_area(table);
-
-  // we ensure there's still some visible thumbnails
-  const int space = new_size * 0.5; // we want at least 1/2 thumb to stay visible
-  int posy = MIN(table->view_height - space - table->thumbs_area.y, 0);
-  posy = MAX(space - table->thumbs_area.y - table->thumbs_area.height, posy);
-  int posx = MIN(table->view_width - space - table->thumbs_area.x, 0);
-  posx = MAX(space - table->thumbs_area.x - table->thumbs_area.width, posx);
-  if(posx != 0 || posy != 0)
-    _move(table, posx, posy, FALSE);
-
-  // and we load/unload thumbs if needed
-  int changed = _thumbs_load_needed(table);
-  changed += _thumbs_remove_unneeded(table);
-
-  if(changed > 0) 
-    _pos_compute_area(table);
-
-  // we update all the values
-  const dt_thumbnail_t *first = table->list->data;
-  table->offset = first->rowid;
-  table->offset_imgid = first->imgid;
-  dt_conf_set_int("plugins/lighttable/recentcollect/pos0", table->offset);
-  dt_conf_set_int("lighttable/zoomable/last_offset", table->offset);
-  dt_conf_set_int("lighttable/zoomable/last_pos_x", table->thumbs_area.x);
-  dt_conf_set_int("lighttable/zoomable/last_pos_y", table->thumbs_area.y);
-
-  dt_view_lighttable_set_zoom(darktable.view_manager, newzoom);
-  gtk_widget_queue_draw(table->widget);
 }
 
 // change zoom value for the classic thumbtable
@@ -867,20 +729,6 @@ static void _filemanager_zoom(dt_thumbtable_t *table, int oldzoom, int newzoom)
   gtk_widget_queue_draw(table->widget);
 }
 
-void dt_thumbtable_zoom_changed(dt_thumbtable_t *table, const int oldzoom, const int newzoom)
-{
-  if(oldzoom == newzoom) 
-    return;
-
-  if(!table->list)
-    return;
-
-  if(table->mode == DT_THUMBTABLE_MODE_FILEMANAGER)
-    _filemanager_zoom(table, oldzoom, newzoom);
-  else if(table->mode == DT_THUMBTABLE_MODE_ZOOM)
-    _zoomable_zoom(table, oldzoom, newzoom);
-}
-
 static gboolean _event_scroll(GtkWidget *widget, GdkEvent *event, gpointer user_data)
 {
   GdkEventScroll *e = (GdkEventScroll *)event;
@@ -918,19 +766,6 @@ static gboolean _event_scroll(GtkWidget *widget, GdkEvent *event, gpointer user_
           _move(table, table->thumb_size, 0, TRUE);
         else
           _move(table, -table->thumb_size, 0, TRUE);
-      }
-      else if(table->mode == DT_THUMBTABLE_MODE_ZOOM)
-      {
-        // for zoomable, scroll = zoom
-        const int old = dt_view_lighttable_get_zoom(darktable.view_manager);
-        int new = old;
-        if(delta > 0)
-          new = MIN(DT_LIGHTTABLE_MAX_ZOOM, new + 1);
-        else
-          new = MAX(1, new - 1);
-
-        if(old != new)
-          _zoomable_zoom(table, old, new);
       }
     }
   }
@@ -991,7 +826,7 @@ static gboolean _event_button_press(GtkWidget *widget, GdkEventButton *event, gp
   const int id = dt_control_get_mouse_over_id();
 
   if(id > 0 && event->button == 1
-     && (table->mode == DT_THUMBTABLE_MODE_FILEMANAGER || table->mode == DT_THUMBTABLE_MODE_ZOOM)
+     && (table->mode == DT_THUMBTABLE_MODE_FILEMANAGER)
      && event->type == GDK_2BUTTON_PRESS)
     dt_view_manager_switch(darktable.view_manager, "darkroom");
   else if(id > 0 && event->button == 1 && table->mode == DT_THUMBTABLE_MODE_FILMSTRIP
@@ -1003,78 +838,22 @@ static gboolean _event_button_press(GtkWidget *widget, GdkEventButton *event, gp
     // make sure any edition field loses the focus
     gtk_widget_grab_focus(dt_ui_center(darktable.gui->ui));
 
-  if(table->mode != DT_THUMBTABLE_MODE_ZOOM && id < 1 && event->button == 1 && event->type == GDK_BUTTON_PRESS)
+  if(id < 1 && event->button == 1 && event->type == GDK_BUTTON_PRESS)
   {
     // we click in an empty area, let's deselect all images
     dt_selection_clear(darktable.selection);
     return TRUE;
   }
 
-  if(table->mode != DT_THUMBTABLE_MODE_ZOOM)
-    return FALSE;
-
-  if(event->button == 1 && event->type == GDK_BUTTON_PRESS)
-  {
-    table->dragging = TRUE;
-    table->drag_dx = table->drag_dy = 0;
-    GList *tl = g_list_find_custom(table->list, GINT_TO_POINTER(id), _list_compare_by_imgid);
-    if(tl)
-      table->drag_thumb = tl->data;
-    else
-      table->drag_thumb = NULL;
-  }
-  return TRUE;
+  return FALSE;
 }
 
 static gboolean _event_motion_notify(GtkWidget *widget, GdkEventMotion *event, gpointer user_data)
 {
   dt_thumbtable_t *table = (dt_thumbtable_t *)user_data;
   table->mouse_inside = TRUE;
-
-  if(table->dragging && table->mode == DT_THUMBTABLE_MODE_ZOOM)
-  {
-    const int dx = ceil(event->x_root) - table->last_x;
-    const int dy = ceil(event->y_root) - table->last_y;
-    _move(table, dx, dy, TRUE);
-    table->drag_dx += dx;
-    table->drag_dy += dy;
-    if(table->drag_thumb)
-    {
-      // we only consider that this is a real move if the total distance is not too low
-      table->drag_thumb->moved = ((abs(table->drag_dx) + abs(table->drag_dy)) > DT_PIXEL_APPLY_DPI(8));
-    }
-  }
-
   table->last_x = ceil(event->x_root);
   table->last_y = ceil(event->y_root);
-  return TRUE;
-}
-
-static gboolean _event_button_release(GtkWidget *widget, GdkEventButton *event, gpointer user_data)
-{
-  dt_thumbtable_t *table = (dt_thumbtable_t *)user_data;
-
-  if(table->mode != DT_THUMBTABLE_MODE_ZOOM)
-    return FALSE;
-
-  table->dragging = FALSE;
-
-  if((abs(table->drag_dx) + abs(table->drag_dy)) <= DT_PIXEL_APPLY_DPI(8) && dt_control_get_mouse_over_id() < 1)
-    // if we are on empty area and have detect no real movement, we deselect
-    dt_selection_clear(darktable.selection);
-
-  // we ensure that all thumbnails moved property is reset
-  GList *l = table->list;
-  while(l)
-  {
-    dt_thumbnail_t *th = l->data;
-    th->moved = FALSE;
-    l = g_list_next(l);
-  }
-
-  // we register the position
-  dt_conf_set_int("lighttable/zoomable/last_pos_x", table->thumbs_area.x);
-  dt_conf_set_int("lighttable/zoomable/last_pos_y", table->thumbs_area.y);
   return TRUE;
 }
 
@@ -1323,9 +1102,6 @@ static void _dt_collection_changed_callback(gpointer instance, dt_collection_cha
     if(offset_changed)
       dt_conf_set_int("plugins/lighttable/recentcollect/pos0", table->offset);
 
-    if(offset_changed && table->mode == DT_THUMBTABLE_MODE_ZOOM)
-      dt_conf_set_int("lighttable/zoomable/last_offset", table->offset);
-
     dt_thumbtable_full_redraw(table, TRUE);
     // if needed, we restore the position of the filmstrip
     if(old_offset > 0 && old_offset != table->offset)
@@ -1410,7 +1186,6 @@ dt_thumbtable_t *dt_thumbtable_new()
   g_signal_connect(G_OBJECT(table->widget), "enter-notify-event", G_CALLBACK(_event_enter_notify), table);
   g_signal_connect(G_OBJECT(table->widget), "button-press-event", G_CALLBACK(_event_button_press), table);
   g_signal_connect(G_OBJECT(table->widget), "motion-notify-event", G_CALLBACK(_event_motion_notify), table);
-  g_signal_connect(G_OBJECT(table->widget), "button-release-event", G_CALLBACK(_event_button_release), table);
 
   // we register global signals
   dt_control_signal_connect(darktable.signals, DT_SIGNAL_COLLECTION_CHANGED,
@@ -1453,7 +1228,6 @@ void dt_thumbtable_full_redraw(dt_thumbtable_t *table, gboolean force)
   {
     // we update the scrollbars
     _thumbtable_update_scrollbars(table);
-//    const double start = dt_get_wtime();
     table->dragging = FALSE;
     sqlite3_stmt *stmt;
 
@@ -1462,20 +1236,7 @@ void dt_thumbtable_full_redraw(dt_thumbtable_t *table, gboolean force)
     int offset = table->offset;
     int empty_start = 0;
 
-    if(table->mode == DT_THUMBTABLE_MODE_ZOOM)
-    {
-      // retrieve old values to avoid layout modifications
-      posx = dt_conf_get_int("lighttable/zoomable/last_pos_x");
-      posy = dt_conf_get_int("lighttable/zoomable/last_pos_y");
-      offset = dt_conf_get_int("lighttable/zoomable/last_offset");
-      // ensure that the overall layout doesn't change
-      // (i.e. we don't get empty spaces in the very first row)
-      offset = (offset - 1) / table->thumbs_per_row * table->thumbs_per_row + 1;
-      table->offset = offset;
-      table->thumbs_area.x = posx;
-      table->thumbs_area.y = posy;
-    }
-    else if(table->mode == DT_THUMBTABLE_MODE_FILEMANAGER)
+    if(table->mode == DT_THUMBTABLE_MODE_FILEMANAGER)
     {
       // in filemanager, we need to take care of the center offset
       posx = table->center_offset;
@@ -1633,8 +1394,6 @@ void dt_thumbtable_set_parent(dt_thumbtable_t *table, GtkWidget *new_parent, dt_
       gtk_widget_set_name(table->widget, "thumbtable_filemanager");
     else if(mode == DT_THUMBTABLE_MODE_FILMSTRIP)
       gtk_widget_set_name(table->widget, "thumbtable_filmstrip");
-    else if(mode == DT_THUMBTABLE_MODE_ZOOM)
-      gtk_widget_set_name(table->widget, "thumbtable_zoom");
 
     // we set selection/activation properties of all thumbs
     dt_thumbnail_selection_mode_t sel_mode = DT_THUMBNAIL_SEL_MODE_NORMAL;
@@ -1734,78 +1493,6 @@ static gboolean _filemanager_ensure_rowid_visibility(dt_thumbtable_t *table, int
   return TRUE;
 }
 
-static gboolean _zoomable_ensure_rowid_visibility(dt_thumbtable_t *table, const int rowid)
-{
-  if(rowid < 1)
-    return FALSE;
-
-  if(!table->list)
-    return FALSE;
-
-  int minrowid = 0;
-  int maxrowid = 0;
-  // is the needed rowid inside the list
-  // in this case, is it fully visible ?
-  int i = 0;
-  int y_move = 0;
-  int x_move = 0;
-  gboolean inside = FALSE;
-
-  for(const GList *l = table->list; l; l = g_list_next(l))
-  {
-    dt_thumbnail_t *th = l->data;
-
-    if(i == 0)
-    {
-      minrowid = th->rowid;
-      i = 1;
-    }
-    maxrowid = th->rowid;
-
-    if(th->rowid == rowid)
-    {
-      // the thumbnail is inside the list but maybe not fully visible
-      inside = TRUE;
-      // vertical movement
-      if(th->y < 0)
-        y_move = -th->y;
-      else if(th->y + table->thumb_size >= table->view_height)
-        y_move = table->view_height - th->y - table->thumb_size;
-      // horizontal movement
-      if(th->x < 0)
-        x_move = -th->x;
-      else if(th->x + table->thumb_size >= table->view_width)
-        x_move = table->view_width - th->x - table->thumb_size;
-      // if the thumb is fully visible, nothing to do !
-      if(x_move == 0 && y_move == 0)
-        return TRUE;
-      break;
-    }
-  }
-  // case where the thumb is inside but not fully visible
-  if(inside)
-    return _move(table, x_move, y_move, TRUE);
-  // case where the thumb is not in the list
-  else
-  {
-    if(rowid < minrowid)
-    {
-      if(_move(table, 0, table->thumb_size, TRUE))
-        return _zoomable_ensure_rowid_visibility(table, rowid);
-      else
-        return FALSE;
-    }
-    else if(rowid > maxrowid)
-    {
-      if(_move(table, 0, -table->thumb_size, TRUE))
-        return _zoomable_ensure_rowid_visibility(table, rowid);
-      else
-        return FALSE;
-    }
-  }
-  return FALSE;
-}
-
 gboolean dt_thumbtable_ensure_imgid_visibility(dt_thumbtable_t *table, const int imgid)
 {
   if(imgid < 1)
@@ -1813,8 +1500,7 @@ gboolean dt_thumbtable_ensure_imgid_visibility(dt_thumbtable_t *table, const int
 
   if(table->mode == DT_THUMBTABLE_MODE_FILEMANAGER)
     return _filemanager_ensure_rowid_visibility(table, _thumb_get_rowid(imgid));
-  else if(table->mode == DT_THUMBTABLE_MODE_ZOOM)
-    return _zoomable_ensure_rowid_visibility(table, _thumb_get_rowid(imgid));
+
   return FALSE;
 }
 

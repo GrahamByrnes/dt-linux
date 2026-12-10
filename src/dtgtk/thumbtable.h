@@ -27,7 +27,7 @@ typedef enum dt_thumbtable_mode_t
   DT_THUMBTABLE_MODE_NONE,
   DT_THUMBTABLE_MODE_FILEMANAGER,
   DT_THUMBTABLE_MODE_FILMSTRIP,
-  DT_THUMBTABLE_MODE_ZOOM
+//  DT_THUMBTABLE_MODE_ZOOM
 } dt_thumbtable_mode_t;
 
 typedef enum dt_thumbtable_move_t
@@ -110,9 +110,6 @@ int dt_thumbtable_get_offset(dt_thumbtable_t *table);
 gboolean dt_thumbtable_set_offset(dt_thumbtable_t *table, int offset, gboolean redraw);
 // set offset at specific imageid (and redraw if needed)
 gboolean dt_thumbtable_set_offset_image(dt_thumbtable_t *table, int imgid, gboolean redraw);
-
-// fired when the zoom level change
-void dt_thumbtable_zoom_changed(dt_thumbtable_t *table, int oldzoom, int newzoom);
 // or when the scrollbar is changed
 void dt_thumbtable_scrollbar_changed(dt_thumbtable_t *table, const float x, const float y);
 // ensure that the mentioned image is visible by moving the view if needed

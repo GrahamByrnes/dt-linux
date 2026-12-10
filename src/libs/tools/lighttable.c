@@ -48,7 +48,7 @@ static void _lib_lighttable_zoom_slider_changed(GtkRange *range, gpointer user_d
 // zoom entry change callback
 static gboolean _lib_lighttable_zoom_entry_changed(GtkWidget *entry, GdkEventKey *event,
                                                    dt_lib_module_t *self);
-static void _set_zoom(dt_lib_module_t *self, int zoom);
+//static void _set_zoom(dt_lib_module_t *self, int zoom);
 static dt_lighttable_layout_t _lib_lighttable_get_layout(dt_lib_module_t *self);
 
 const char *name(dt_lib_module_t *self)
@@ -131,20 +131,13 @@ void gui_cleanup(dt_lib_module_t *self)
   self->data = NULL;
 }
 
-static void _set_zoom(dt_lib_module_t *self, int zoom)
-{
-  dt_lib_tool_lighttable_t *d = (dt_lib_tool_lighttable_t *)self->data;
-  dt_conf_set_int("plugins/lighttable/images_in_row", zoom);
-  dt_thumbtable_zoom_changed(dt_ui_thumbtable(darktable.gui->ui), d->current_zoom, zoom);
-}
-
 static void _lib_lighttable_zoom_slider_changed(GtkRange *range, gpointer user_data)
 {
   dt_lib_module_t *self = (dt_lib_module_t *)user_data;
   dt_lib_tool_lighttable_t *d = (dt_lib_tool_lighttable_t *)self->data;
 
   const int i = gtk_range_get_value(range);
-  _set_zoom(self, i);
+  //_set_zoom(self, i);
   gchar *i_as_str = g_strdup_printf("%d", i);
   gtk_entry_set_text(GTK_ENTRY(d->zoom_entry), i_as_str);
   d->current_zoom = i;
