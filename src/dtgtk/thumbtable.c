@@ -1512,7 +1512,6 @@ void dt_thumbtable_full_redraw(dt_thumbtable_t *table, gboolean force)
     }
     // we add the thumbs
     GList *newlist = NULL;
-    int nbnew = 0;
     gchar *query
         = g_strdup_printf("SELECT rowid, imgid FROM memory.collected_images WHERE rowid>=%d LIMIT %d",
                           offset, table->rows * table->thumbs_per_row - empty_start);
@@ -1560,7 +1559,6 @@ void dt_thumbtable_full_redraw(dt_thumbtable_t *table, gboolean force)
         gtk_widget_set_margin_start(thumb->w_image_box, old_margin_start);
         gtk_widget_set_margin_top(thumb->w_image_box, old_margin_top);
         gtk_layout_put(GTK_LAYOUT(table->widget), thumb->w_main, posx, posy);
-        nbnew++;
       }
       _pos_get_next(table, &posx, &posy);
       // if it's the offset, we record the imgid
@@ -1573,11 +1571,8 @@ void dt_thumbtable_full_redraw(dt_thumbtable_t *table, gboolean force)
     _pos_compute_area(table);
 
     // we need to ensure there's no need to load other image on top/bottom
-    if(table->mode == DT_THUMBTABLE_MODE_ZOOM)
-      nbnew += _thumbs_load_needed(table);
-
     if(g_slist_length(darktable.view_manager->active_images) > 0
-       && (table->mode == DT_THUMBTABLE_MODE_ZOOM || table->mode == DT_THUMBTABLE_MODE_FILEMANAGER))
+       && table->mode == DT_THUMBTABLE_MODE_FILEMANAGER)
     {
       // this means we arrive from filmstrip with some active images
       // we need to ensure they are visible and to mark them with some css effect
