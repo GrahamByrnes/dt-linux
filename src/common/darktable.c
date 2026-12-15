@@ -1019,9 +1019,6 @@ void dt_cleanup()
   // last chance to ask user for any input...
   dt_database_maybe_maintenance(darktable.db, init_gui, TRUE);
 
-#ifdef HAVE_PRINT
-  dt_printers_abort_discovery();
-#endif
   // anything that asks user for input should be placed before this line
   if(init_gui)
   {

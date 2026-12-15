@@ -22,10 +22,6 @@
 #include "control/control.h"
 #include <inttypes.h>
 
-#ifdef HAVE_PRINT
-#include "common/cups_print.h"
-#endif
-
 void dt_control_gpx_apply(const gchar *filename, int32_t filmid, const gchar *tz);
 
 void dt_control_time_offset(const long int offset, int imgid);

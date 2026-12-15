@@ -67,8 +67,7 @@
 typedef enum dt_gui_view_switch_t
 {
   DT_GUI_VIEW_SWITCH_TO_LIGHTTABLE = 1,
-  DT_GUI_VIEW_SWITCH_TO_DARKROOM,
-  DT_GUI_VIEW_SWITCH_TO_PRINT
+  DT_GUI_VIEW_SWITCH_TO_DARKROOM
 } dt_gui_view_switch_to_t;
 
 const char *_ui_panel_config_names[]
