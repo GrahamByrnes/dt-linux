@@ -290,7 +290,6 @@ src/views/darkroom.c
 src/views/knight.c
 src/views/lighttable.c
 src/views/map.c
-src/views/print.c
 src/views/slideshow.c
 src/views/tethering.c
 src/views/view.c

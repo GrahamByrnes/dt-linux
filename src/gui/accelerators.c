@@ -138,10 +138,8 @@ void dt_accel_register_lib(dt_lib_module_t *self, const gchar *path, guint accel
       v |= DT_VIEW_LIGHTTABLE;
     else if(strcmp(views[i], "darkroom") == 0)
       v |= DT_VIEW_DARKROOM;
-    else if(strcmp(views[i], "print") == 0)
-      v |= DT_VIEW_PRINT;
     else if(strcmp(views[i], "*") == 0)
-      v |= DT_VIEW_DARKROOM | DT_VIEW_LIGHTTABLE | DT_VIEW_PRINT;
+      v |= DT_VIEW_DARKROOM | DT_VIEW_LIGHTTABLE;
 
     i++;
   }

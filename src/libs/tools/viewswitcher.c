@@ -106,8 +106,7 @@ void gui_init(dt_lib_module_t *self)
     dt_view_t *view = (dt_view_t *)view_iter->data;
     if(view->flags() & VIEW_FLAGS_HIDDEN) continue;
 
-    if(!g_strcmp0(view->module_name, "lighttable") || !g_strcmp0(view->module_name, "darkroom")
-                  || !g_strcmp0(view->module_name, "print"))
+    if(!g_strcmp0(view->module_name, "lighttable") || !g_strcmp0(view->module_name, "darkroom"))
     {
       GtkWidget *w = _lib_viewswitcher_create_label(view);
       gtk_box_pack_start(GTK_BOX(self->widget), w, FALSE, FALSE, 0);

@@ -289,13 +289,7 @@ typedef struct dt_view_manager_t
     {
       struct dt_lib_module_t *module;
     } timeline;
-#ifdef HAVE_PRINT
-    struct
-    {
-      struct dt_view_t *view;
-      void (*print_settings)(const dt_view_t *view, dt_print_info_t *pinfo);
-    } print;
-#endif
+    
   } proxy;
 
 } dt_view_manager_t;

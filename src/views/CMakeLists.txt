@@ -10,11 +10,6 @@ set(MODULES darkroom lighttable)
 add_library(darkroom MODULE "darkroom.c")
 add_library(lighttable MODULE "lighttable.c")
 
-if(CUPS_FOUND)
-    add_library(print MODULE "print.c")
-    set(MODULES ${MODULES} print)
-endif(CUPS_FOUND)
-
 foreach(module ${MODULES})
     target_link_libraries(${module} lib_darktable)
 endforeach(module)

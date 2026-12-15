@@ -58,7 +58,8 @@ uint32_t view(const dt_view_t *self)
   return DT_VIEW_PRINT;
 }
 
-static void _print_mipmaps_updated_signal_callback(gpointer instance, int imgid, gpointer user_data)
+static void _print_mipmaps_updated_signal_callback(gpointer instance,
+                                                   int imgid, gpointer user_data)
 {
   dt_control_queue_redraw_center();
 }
@@ -148,31 +149,33 @@ static gboolean _expose_again(gpointer user_data)
 static void expose_print_page(dt_view_t *self, cairo_t *cr, int32_t width, int32_t height, int32_t pointerx, int32_t pointery)
 {
   dt_print_t *prt = (dt_print_t *)self->data;
-  
+  int32_t px=0, py=0, pwidth=0, pheight=0;
+  int32_t ax=0, ay=0, awidth=0, aheight=0;
+  int32_t ix=0, iy=0, iwidth=0, iheight=0;
+  int32_t iwpix=0, ihpix=0;
+
   if (prt->pinfo == NULL)
     return;
 
-  float px=0.0f, py=0.0f, pwidth=0.0f, pheight=0.0f;
-  float ax=0.0f, ay=0.0f, awidth=0.0f, aheight=0.0f;
-  
-  gboolean borderless = FALSE;
-  dt_get_print_layout(prt->pinfo, width, height,
-                      &px, &py, &pwidth, &pheight,
-                      &ax, &ay, &awidth, &aheight, &borderless);
+  dt_get_print_layout(prt->image_id, prt->pinfo, width, height,
+                       &iwpix, &ihpix,
+                       &px, &py, &pwidth, &pheight,
+                       &ax, &ay, &awidth, &aheight,
+                       &ix, &iy, &iwidth, &iheight);
   // page w/h
-  float pg_width  = prt->pinfo->paper.width;
-  float pg_height = prt->pinfo->paper.height;
+  double pg_width  = prt->pinfo->paper.width;
+  double pg_height = prt->pinfo->paper.height;
 
   // non-printable
-  float np_top = prt->pinfo->printer.hw_margin_top;
-  float np_left = prt->pinfo->printer.hw_margin_left;
-  float np_right = prt->pinfo->printer.hw_margin_right;
-  float np_bottom = prt->pinfo->printer.hw_margin_bottom;
+  double np_top = prt->pinfo->printer.hw_margin_top;
+  double np_left = prt->pinfo->printer.hw_margin_left;
+  double np_right = prt->pinfo->printer.hw_margin_right;
+  double np_bottom = prt->pinfo->printer.hw_margin_bottom;
 
   // handle the landscape mode if needed
   if (prt->pinfo->page.landscape)
   {
-    float tmp = pg_width;
+    double tmp = pg_width;
     pg_width = pg_height;
     pg_height = tmp;
 
@@ -184,8 +187,8 @@ static void expose_print_page(dt_view_t *self, cairo_t *cr, int32_t width, int32
     np_left   = tmp;
   }
 
-  const float pright = px + pwidth;
-  const float pbottom = py + pheight;
+  const int32_t pright = px + pwidth;
+  const int32_t pbottom = py + pheight;
 
   // x page -> x display
   // (x / pg_width) * p_width + p_x
@@ -196,10 +199,10 @@ static void expose_print_page(dt_view_t *self, cairo_t *cr, int32_t width, int32
   // display non-printable area
   cairo_set_source_rgb (cr, 0.1, 0.1, 0.1);
 
-  const float np1x = px + (np_left / pg_width) * pwidth;
-  const float np1y = py + (np_top / pg_height) * pheight;
-  const float np2x = pright - (np_right / pg_width) * pwidth;
-  const float np2y = pbottom - (np_bottom / pg_height) * pheight;
+  const int np1x = px + (np_left / pg_width) * pwidth;
+  const int np1y = py + (np_top / pg_height) * pheight;
+  const int np2x = pright - (np_right / pg_width) * pwidth;
+  const int np2y = pbottom - (np_bottom / pg_height) * pheight;
 
   // top-left
   cairo_move_to (cr, np1x-10, np1y);
