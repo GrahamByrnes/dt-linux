@@ -79,7 +79,6 @@ const dt_iop_order_entry_t v30_order[] = {
   { {12.0f }, "spots", 0},
   { {13.0f }, "exposure", 0},
   { {14.0f }, "mask_manager", 0},
-  { {15.0f }, "negadoctor", 0},
   { {16.0f }, "colorin", 0},
   { {17.0f }, "channelmixer", 0},    // user defined RGB to RGB matrix conversion
   { {18.0f }, "basecurve", 0},
@@ -104,7 +103,8 @@ dt_iop_order_t dt_ioppr_get_iop_order_version(const int32_t imgid)
   dt_iop_order_t iop_order_version = DT_IOP_ORDER_V30;
   // check current iop order version
   sqlite3_stmt *stmt;
-  DT_DEBUG_SQLITE3_PREPARE_V2(dt_database_get(darktable.db), "SELECT version FROM main.module_order WHERE imgid = ?1",
+  DT_DEBUG_SQLITE3_PREPARE_V2(dt_database_get(darktable.db),
+                              "SELECT version FROM main.module_order WHERE imgid = ?1",
                               -1, &stmt, NULL);
   DT_DEBUG_SQLITE3_BIND_INT(stmt, 1, imgid);
   

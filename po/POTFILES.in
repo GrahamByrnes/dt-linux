@@ -1,6 +1,4 @@
 build/data/darktable.desktop.in
-build/src/iop/introspection_ashift.c
-build/src/iop/introspection_atrous.c
 build/src/iop/introspection_basecurve.c
 build/src/iop/introspection_basicadj.c
 build/src/iop/introspection_bilat.c
@@ -50,7 +48,6 @@ build/src/iop/introspection_lowpass.c
 build/src/iop/introspection_lut3d.c
 build/src/iop/introspection_mask_manager.c
 build/src/iop/introspection_monochrome.c
-build/src/iop/introspection_negadoctor.c
 build/src/iop/introspection_nlmeans.c
 build/src/iop/introspection_overexposed.c
 build/src/iop/introspection_profile_gamma.c
@@ -158,9 +155,6 @@ src/imageio/storage/email.c
 src/imageio/storage/gallery.c
 src/imageio/storage/latex.c
 src/imageio/storage/piwigo.c
-src/iop/amaze_demosaic_RT.cc
-src/iop/ashift.c
-src/iop/atrous.c
 src/iop/basecurve.c
 src/iop/basicadj.c
 src/iop/bilat.c
@@ -211,7 +205,6 @@ src/iop/lowpass.c
 src/iop/lut3d.c
 src/iop/mask_manager.c
 src/iop/monochrome.c
-src/iop/negadoctor.c
 src/iop/nlmeans.c
 src/iop/overexposed.c
 src/iop/profile_gamma.c
