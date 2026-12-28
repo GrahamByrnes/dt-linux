@@ -149,7 +149,6 @@ if(WIN32)
   set(USE_COLORD OFF)
   set(USE_KWALLET OFF)
   set(BUILD_CMSTEST OFF)
-  set(BUILD_PRINT OFF)
   set(TESTBUILD_OPENCL_PROGRAMS OFF)
   if(BUILD_MSYS2_INSTALL)
     add_definitions(-DMSYS2_INSTALL)
@@ -434,7 +433,7 @@ add_subdirectory(data)
 add_subdirectory(tools)
 
 # This contains fixup_bundle
-# And adding a separate subderectory as a last one will make sure
+# And adding a separate subdirectory as a last one will make sure
 # that fixup_bundle will run _after_ all files has been installed
 add_subdirectory(packaging)
 
