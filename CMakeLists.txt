@@ -155,7 +155,6 @@ if(WIN32)
   endif()
 endif(WIN32)
 
-
 #
 # Set package version
 #
@@ -436,7 +435,6 @@ add_subdirectory(tools)
 # And adding a separate subdirectory as a last one will make sure
 # that fixup_bundle will run _after_ all files has been installed
 add_subdirectory(packaging)
-
 include(cmake/darktable-packaging.cmake)
 
 # uninstall target
