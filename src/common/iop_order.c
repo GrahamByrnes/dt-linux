@@ -79,20 +79,20 @@ const dt_iop_order_entry_t v30_order[] = {
   { {12.0f }, "spots", 0},
   { {13.0f }, "exposure", 0},
   { {14.0f }, "mask_manager", 0},
-  { {16.0f }, "colorin", 0},
-  { {17.0f }, "channelmixer", 0},    // user defined RGB to RGB matrix conversion
-  { {18.0f }, "basecurve", 0},
-  { {19.0f }, "tonecurve", 0},
-  { {20.0f }, "colorcorrection", 0},
-  { {21.0f }, "vibrance", 0},        // gray remains fixed, extra color is added
-  { {22.0f }, "grain", 0},
-  { {23.0f }, "splittoning", 0},
-  { {24.0f }, "vignette", 0},
-  { {25.0f }, "colorout", 0},
-  { {26.0f }, "finalscale", 0},
-  { {27.0f }, "overexposed", 0},
-  { {28.0f }, "borders", 0},
-  { {29.0f }, "gamma", 0},
+  { {15.0f }, "colorin", 0},
+  { {16.0f }, "channelmixer", 0},    // user defined RGB to RGB matrix conversion
+  { {17.0f }, "basecurve", 0},
+  { {18.0f }, "tonecurve", 0},
+  { {19.0f }, "colorcorrection", 0},
+  { {20.0f }, "vibrance", 0},        // gray remains fixed, extra color is added
+  { {21.0f }, "grain", 0},
+  { {22.0f }, "splittoning", 0},
+  { {23.0f }, "vignette", 0},
+  { {24.0f }, "colorout", 0},
+  { {25.0f }, "finalscale", 0},
+  { {26.0f }, "overexposed", 0},
+  { {27.0f }, "borders", 0},
+  { {28.0f }, "gamma", 0},
   { { 0.0f }, "", 0 }
 };
 
