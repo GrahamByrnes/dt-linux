@@ -39,22 +39,6 @@ static inline float clamp_range_f(const float x, const float low, const float hi
   return x > high ? high : (x < low ? low : x);
 }
 
-static inline float Log2(float x)
-{
-  if(x > 0.0f)
-    return logf(x) / logf(2.0f);
-  else
-    return x;
-}
-
-static inline float Log2Thres(float x, float Thres)
-{
-  if(x > Thres)
-    return logf(x) / logf(2.0f);
-  else
-    return logf(Thres) / logf(2.0f);
-}
-
 static inline void mat3mul(float *const __restrict__ dest, const float *const __restrict__ m1, const float *const __restrict__ m2)
 {
   for(int k = 0; k < 3; k++)
@@ -66,18 +50,6 @@ static inline void mat3mul(float *const __restrict__ dest, const float *const __
         x += m1[3 * k + j] * m2[3 * j + i];
       dest[3 * k + i] = x;
     }
-  }
-}
-
-// dest needs to be different from v
-static inline void mat3mulv(float *const __restrict__ dest, const float *const mat, const float *const __restrict__ v)
-{
-  for(int k = 0; k < 3; k++)
-  {
-    float x = 0.0f;
-    for(int i = 0; i < 3; i++)
-      x += mat[3 * k + i] * v[i];
-    dest[k] = x;
   }
 }
 
