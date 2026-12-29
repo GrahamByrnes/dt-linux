@@ -590,6 +590,7 @@ int dt_ioppr_check_so_iop_order(GList *iop_list, GList *iop_order_list)
     const dt_iop_module_so_t *const restrict mod = (dt_iop_module_so_t *)(modules->data);
     const dt_iop_order_entry_t *const restrict entry =
       dt_ioppr_get_iop_order_entry(iop_order_list, mod->op, 0); // mod->multi_priority);
+      
     if(entry == NULL)
     {
       iop_order_missing = 1;

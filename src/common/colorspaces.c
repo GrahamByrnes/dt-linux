@@ -1434,9 +1434,10 @@ static void dt_colorspaces_get_display_profile_colord_callback(GObject *source, 
       }
     }
   }
-  if(profile) g_object_unref(profile);
-  g_object_unref(window);
+  if(profile)
+    g_object_unref(profile);
 
+  g_object_unref(window);
   pthread_rwlock_unlock(&darktable.color_profiles->xprofile_lock);
 
   if(profile_changed) DT_DEBUG_CONTROL_SIGNAL_RAISE(darktable.signals, DT_SIGNAL_CONTROL_PROFILE_CHANGED);
