@@ -839,10 +839,6 @@ static void _dev_change_image(dt_develop_t *dev, const int32_t imgid)
   // update accels_window
   darktable.view_manager->accels_window.prevent_refresh = FALSE;
 
-  if(darktable.view_manager->accels_window.window && darktable.view_manager->accels_window.sticky)
-    dt_view_accels_refresh(darktable.view_manager);
-  // just make sure at this stage we have only history info into the undo, all automatic
-  // tagging should be ignored.
   dt_undo_clear(darktable.undo, DT_UNDO_TAGS);
 }
 

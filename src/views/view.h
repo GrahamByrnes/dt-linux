@@ -360,12 +360,6 @@ void dt_view_lighttable_set_zoom(dt_view_manager_t *vm, gint zoom);
 /** gets the lighttable image in row zoom */
 gint dt_view_lighttable_get_zoom(dt_view_manager_t *vm);
 
-/* accel window */
-void dt_view_accels_show(dt_view_manager_t *vm);
-void dt_view_accels_hide(dt_view_manager_t *vm);
-void dt_view_accels_refresh(dt_view_manager_t *vm);
-
-
 // modelines: These editor modelines have been set for all relevant files by tools/update_modelines.sh
 // vim: shiftwidth=2 expandtab tabstop=2 cindent
 // kate: tab-indents: off; indent-width 2; replace-tabs on; indent-mode cstyle; remove-trailing-spaces modified;
